@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CRPE 2027" />
+  <meta name="theme-color" content="#FCE7F3" />
+  <title>CRPE 2027 • Chrono 15' 🌸</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink-outer: #FBCFE8;
+      --bg-pink-app: #FFE4F1;
+      --card-blush: #FFF5FA;
+      --border-pink: #F9A8D4;
+      --berry-dark: #4A0E2E;
+      --pink-primary: #DB2777;
+      --fuchsia-accent: #C026D3;
+      --emerald-valid: #059669;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #FCE7F3 0%, #FBCFE8 50%, #F5D0FE 100%);
+      color: #4A0E2E;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .font-mono-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fond rose girly doux avec motif subtil */
+    .girly-bg {
+      background-color: #FFE8F3;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(244, 114, 182, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 30%, rgba(232, 121, 249, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(251, 113, 133, 0.20) 0%, transparent 50%);
+    }
+
+    /* Retournement 3D fluide des Flashcards */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Barre de navigation basse fixe avec safe-area iOS */
+    .safe-bottom-nav {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter {
+      animation: slideUpFade 0.28s ease-out forwards;
+    }
+
+    @keyframes pulseGentle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .animate-pulse-gentle {
+      animation: pulseGentle 1.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center items-start sm:py-4">
+
+  <!-- Conteneur mobile-first centré tout en rose -->
+  <div id="app-shell" class="w-full max-w-[480px] min-h-screen sm:min-h-[860px] sm:max-h-[920px] girly-bg sm:rounded-[34px] sm:shadow-[0_24px_60px_rgba(219,39,119,0.22)] sm:border-2 sm:border-pink-300/80 flex flex-col relative overflow-hidden">
+
+    <!-- EN-TÊTE ROSE GIRLY FIXE -->
+    <header class="bg-[#FFE0EF]/95 backdrop-blur-md border-b border-pink-300/70 px-4 pt-3.5 pb-3 sticky top-0 z-20">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-base leading-none">🎀</span>
+            <span class="font-display font-extrabold text-sm text-[#6B1243] truncate">CRPE 2027 • Chrono 15'</span>
+            <span class="text-xs leading-none">✨</span>
+          </div>
+          <p id="countdown-label" class="text-[11px] font-semibold text-pink-700/80 truncate mt-0.5">
+            Concours CRPE 2027 • 5 matières 🌸
+          </p>
+        </div>
+
+        <!-- Compteur de série quotidienne (Streak) & Statut sauvegarde -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openBackupModal()" id="storage-status-btn" class="min-h-[36px] px-2.5 py-1.5 rounded-2xl bg-[#FFF5FA] hover:bg-white border border-pink-300 flex items-center gap-1.5 transition-all shadow-2xs" title="Sauvegarde et export GitHub">
+            <span id="storage-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="text-xs font-bold text-[#6B1243]">💾</span>
+          </button>
+
+          <div class="flex items-center gap-1.5 bg-gradient-to-r from-pink-500/15 to-rose-500/15 border border-pink-400/40 px-3 py-1.5 rounded-2xl" title="Série de jours consécutifs">
+            <span class="text-base leading-none">💖</span>
+            <div class="leading-none">
+              <span id="streak-value" class="text-sm font-extrabold text-[#BE185D]">0</span>
+              <span class="text-[11px] font-bold text-pink-700 ml-0.5">j</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progression quotidienne (15 min) -->
+      <div class="bg-[#FFF5FA]/90 rounded-2xl px-3 py-2 border border-pink-200/90 shadow-2xs">
+        <div class="flex justify-between items-center text-xs mb-1.5">
+          <span class="font-semibold text-[#6B1243]">Objectif quotidien 🌸</span>
+          <span id="daily-goal-text" class="font-bold text-[#DB2777]">00:00 / 15:00</span>
+        </div>
+        <div class="w-full h-2.5 bg-pink-200/80 rounded-full overflow-hidden">
+          <div id="daily-goal-bar" class="h-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ZONE PRINCIPALE DÉFILANTE -->
+    <main id="main-viewport" class="flex-1 overflow-y-auto no-scrollbar pb-28 px-4 pt-4">
+      <!-- Injecté dynamiquement -->
+    </main>
+
+    <!-- NOTIFICATIONS TOAST -->
+    <div id="toast-zone" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[420px] pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- MODALE DE SAUVEGARDE & EXPORT HTML -->
+    <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-pink-950/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-3">
+      <div class="bg-[#FFF5FA] w-full max-w-[440px] rounded-3xl p-5 border-2 border-pink-300 shadow-2xl space-y-3.5 animate-enter">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">💾</span>
+            <h2 class="text-base font-extrabold text-[#6B1243]">Sauvegarde & Fichier GitHub</h2>
+          </div>
+          <button onclick="closeBackupModal()" class="w-8 h-8 rounded-xl bg-pink-100 border border-pink-300 text-[#6B1243] font-bold text-xs">✕</button>
+        </div>
+
+        <div id="storage-diagnostic-box" class="rounded-2xl p-3 text-xs leading-relaxed border"></div>
+
+        <!-- Rattraper des minutes déjà effectuées -->
+        <div class="bg-pink-100/80 border border-pink-300 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold text-[#831843]">Rattraper une séance ✨</div>
+            <div class="text-[11px] text-pink-800/80">Ajoute des minutes à ton compteur du jour.</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="addManualMinutes(5)" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-extrabold text-xs shadow-2xs">
+              + 5 min
+            </button>
+            <button onclick="addManualMinutes(15)" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-[#BE185D] hover:bg-[#9D174D] text-white font-extrabold text-xs shadow-2xs">
+              + 15 min
+            </button>
+          </div>
+        </div>
+
+        <!-- Télécharger le fichier index.html directement prêt pour GitHub -->
+        <button onclick="downloadSavedAppHTML()" class="min-h-[46px] w-full py-3 px-3.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 hover:opacity-95 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-md">
+          <span>⬇️</span>
+          <span>Télécharger index.html (prêt pour GitHub)</span>
+        </button>
+
+        <!-- Code de sauvegarde rapide -->
+        <div class="space-y-1.5">
+          <label class="text-[11px] font-extrabold text-[#6B1243] block">Code de sauvegarde personnel (copier / coller)</label>
+          <textarea id="backup-code-field" rows="3" class="w-full rounded-2xl border border-pink-300 bg-white p-2.5 text-[11px] font-mono text-[#4A0E2E] focus:outline-none focus:border-pink-500" placeholder="Colle ici ton code de sauvegarde pour restaurer ta progression..."></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyBackupCode()" class="min-h-[42px] py-2 px-3 rounded-xl bg-[#DB2777] text-white font-bold text-xs">
+              📋 Copier mon code
+            </button>
+            <button onclick="restoreFromBackupCode()" class="min-h-[42px] py-2 px-3 rounded-xl bg-white hover:bg-pink-50 border border-pink-300 text-[#6B1243] font-bold text-xs">
+              📥 Restaurer ce code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BARRE DE NAVIGATION BASSE FIXE ROSE GIRLY (4 ONGLETS) -->
+    <nav class="bg-[#FFE0EF]/95 backdrop-blur-md border-t border-pink-300/70 px-1.5 pt-2 safe-bottom-nav fixed sm:absolute bottom-0 left-0 right-0 z-30 flex justify-around items-center">
+      <button onclick="switchTab('home')" id="tab-home" class="nav-tab min-h-[48px] flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all text-[#BE185D] bg-pink-500/15">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span class="text-[10px] font-bold">Accueil</span>
+      </button>
+
+      <button onclick="switchTab('subjects')" id="tab-subjects" class="nav-tab min-h-[48px] flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all text-pink-900/60 hover:text-[#6B1243]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        <span class="text-[10px] font-bold">Matières</span>
+      </button>
+
+      <button onclick="switchTab('programme')" id="tab-programme" class="nav-tab min-h-[48px] flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all text-pink-900/60 hover:text-[#6B1243]">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span class="text-[10px] font-bold">Programme 2027</span>
+      </button>
+
+      <button onclick="switchTab('notebook')" id="tab-notebook" class="nav-tab min-h-[48px] flex-1 flex flex-col items-center justify-center py-1.5 px-1 rounded-2xl transition-all text-pink-900/60 hover:text-[#6B1243] relative">
+        <div class="relative">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+          </svg>
+          <span id="notebook-badge" class="hidden absolute -top-1.5 -right-2.5 bg-[#DB2777] text-white text-[9px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+        </div>
+        <span class="text-[10px] font-bold">Carnet</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. RÉFÉRENTIEL DES 5 MATIÈRES DU CONCOURS CRPE 2027
+    // =========================================================================
+    const SUBJECTS = {
+      francais: {
+        id: 'francais',
+        name: 'Français',
+        short: 'Français',
+        icon: '📚',
+        epreuve: '1re épreuve • Cycle 4',
+        description: 'Grammaire, système verbal, orthographe & lexique',
+        badgeBg: 'bg-pink-500/15',
+        badgeText: 'text-[#9D174D]',
+        badgeBorder: 'border-pink-400/40',
+        barColor: 'bg-gradient-to-r from-pink-500 to-rose-500'
+      },
+      maths: {
+        id: 'maths',
+        name: 'Mathématiques',
+        short: 'Maths',
+        icon: '📐',
+        epreuve: '1re épreuve • Cycle 4',
+        description: 'Nombres, calcul littéral, fonctions & géométrie',
+        badgeBg: 'bg-fuchsia-500/15',
+        badgeText: 'text-[#86198F]',
+        badgeBorder: 'border-fuchsia-400/40',
+        barColor: 'bg-gradient-to-r from-fuchsia-500 to-purple-500'
+      },
+      hgemc: {
+        id: 'hgemc',
+        name: 'Histoire-Géo & EMC',
+        short: 'Hist-Géo-EMC',
+        icon: '🌍',
+        epreuve: '2e épreuve • Cycle 4',
+        description: 'Repères historiques, territoires & valeurs républicaines',
+        badgeBg: 'bg-rose-500/15',
+        badgeText: 'text-[#9F1239]',
+        badgeBorder: 'border-rose-400/40',
+        barColor: 'bg-gradient-to-r from-rose-500 to-pink-600'
+      },
+      arts: {
+        id: 'arts',
+        name: 'Arts (2027-2029)',
+        short: 'Arts 2027',
+        icon: '🎨',
+        epreuve: '2e épreuve • Prog. 2027-2029',
+        description: 'Arts plastiques, paysage en musique & histoire des arts',
+        badgeBg: 'bg-pink-600/15',
+        badgeText: 'text-[#831843]',
+        badgeBorder: 'border-pink-500/40',
+        barColor: 'bg-gradient-to-r from-[#EC4899] to-[#BE185D]'
+      },
+      espagnol: {
+        id: 'espagnol',
+        name: 'Espagnol (Niveau B1)',
+        short: 'Espagnol B1',
+        icon: '🇪🇸',
+        epreuve: '2e épreuve • Niveau B1 CECRL',
+        description: 'Morphosyntaxe, emplois verbaux & repères culturels',
+        badgeBg: 'bg-purple-500/15',
+        badgeText: 'text-[#6B21A8]',
+        badgeBorder: 'border-purple-400/40',
+        barColor: 'bg-gradient-to-r from-purple-500 to-pink-500'
+      }
+    };
+
+    const FORMAT_META = {
+      qcm: { icon: '☑️', label: 'QCM Express' },
+      flashcard: { icon: '🃏', label: 'Flashcard 3D' },
+      truefalse: { icon: '⚖️', label: 'Vrai / Faux' },
+      challenge: { icon: '🧩', label: 'Mini-défi' }
+    };
+
+    const EXPRESS_BLOCKS = [
+      { title: 'Bloc 1 • Français & Mathématiques (5 min)', subjects: ['francais', 'maths'] },
+      { title: 'Bloc 2 • Hist-Géo-EMC & Espagnol B1 (5 min)', subjects: ['hgemc', 'espagnol'] },
+      { title: 'Bloc 3 • Arts 2027-2029 (5 min)', subjects: ['arts'] }
+    ];
+
+    // =========================================================================
+    // 2. SYNTHÈSE DU PROGRAMME OFFICIEL CRPE 2027
+    // =========================================================================
+    const PROGRAMME_SECTIONS = [
+      {
+        id: 'memo-epreuve1',
+        badge: '1re épreuve d’admissibilité',
+        title: 'Français et Mathématiques (Cycle 4 • Rentrée 2026)',
+        accent: 'border-pink-300 bg-pink-50/80',
+        badgeStyle: 'bg-pink-500/15 text-[#9D174D]',
+        blocks: [
+          {
+            subtitle: 'Français — Connaissances disciplinaires',
+            items: [
+              'Grammaire de phrase et de texte : classes grammaticales, fonctions syntaxiques, propositions subordonnées (relatives, conjonctives complétives et circonstancielles).',
+              'Système verbal : valeurs des temps et des modes (indicatif, subjonctif, conditionnel), morphologie verbale et accords complexes.',
+              'Lexique et sémantique : dérivation, composition, polysémie, figures de style et cohérence textuelle.'
+            ]
+          },
+          {
+            subtitle: 'Mathématiques — Connaissances disciplinaires',
+            items: [
+              'Nombres et calculs : arithmétique (diviseurs, multiples, nombres premiers), fractions, puissances, calcul littéral, équations et inéquations.',
+              'Organisation et gestion de données, fonctions : proportionnalité, pourcentages, statistiques, probabilités, fonctions linéaires et affines.',
+              'Espace et géométrie : triangles (Pythagore, Thalès, trigonométrie), transformations du plan, géométrie dans l’espace, grandeurs et mesures.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'memo-arts',
+        badge: 'Programme complémentaire 2027, 2028 et 2029',
+        title: 'Domaine Arts : Arts plastiques, Musique & Histoire des arts',
+        accent: 'border-fuchsia-300 bg-fuchsia-50/80',
+        badgeStyle: 'bg-fuchsia-500/15 text-[#86198F]',
+        blocks: [
+          {
+            subtitle: 'Arts plastiques : « Questionner la ressemblance (peinture, sculpture, photographie) »',
+            items: [
+              'Repères bibliographiques : Jacques Aumont, L’image. Peinture, photographie, cinéma : des origines à l’ère numérique (Armand Colin, 4e éd., 2020).',
+              'Jean-Luc Chalumeau, L’art contemporain (collection Uppr, en ligne).',
+              'Jean-Claude Fozza & Anne-Marie Garrat, La petite fabrique de l’image (Magnard, 2024).',
+              'Banques d’images : Gallica, RMN, Musée du Louvre, Centre Pompidou.'
+            ]
+          },
+          {
+            subtitle: 'Éducation musicale : « Le paysage en musique » (3 œuvres de référence)',
+            items: [
+              'Antonio Vivaldi, « L’été », extrait du Concerto en sol mineur op. 8, RV 315, 3e mouvement (1725).',
+              'Bedřich Smetana, « La Moldau » (Vltava), extrait du cycle symphonique Ma patrie (1874).',
+              'Claude Nougaro, « Toulouse », extrait de l’album Le Chanteur (1967).'
+            ]
+          },
+          {
+            subtitle: 'Histoire des arts : « La représentation de l’être humain »',
+            items: [
+              'Paul Ardenne, L’image-corps : figures de l’humain dans l’art du XXe siècle (éd. du Regard / Seuil, 2001).',
+              'Jean-Luc Martinez, Praxitèle (album d’exposition Musée du Louvre / RMN / Somogy, 2007).',
+              'Nadeije Laneyrie-Dagen, L’invention du corps : la représentation de l’homme du Moyen Âge à la fin du XIXe siècle (Flammarion, 2006).'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'memo-hgemc',
+        badge: '2e épreuve d’admissibilité',
+        title: 'Histoire-Géographie et EMC (Cycle 4 • Rentrée 2026)',
+        accent: 'border-rose-300 bg-rose-50/80',
+        badgeStyle: 'bg-rose-500/15 text-[#9F1239]',
+        blocks: [
+          {
+            subtitle: 'Repères disciplinaires et civiques',
+            items: [
+              'Histoire : du XVIIIe siècle (Lumières, Révolution française, âge industriel) au monde contemporain (guerres mondiales, construction européenne, Ve République).',
+              'Géographie : l’urbanisation du monde, les mobilités humaines transnationales, les espaces productifs et la France et l’Union européenne dans la mondialisation.',
+              'EMC : principes et valeurs de la République, laïcité, citoyenneté démocratique, État de droit et défense nationale.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'memo-espagnol',
+        badge: 'Programme complémentaire • Niveau B1 CECRL',
+        title: 'Langue vivante : Espagnol (Cycle 4 & Niveau B1)',
+        accent: 'border-purple-300 bg-purple-50/80',
+        badgeStyle: 'bg-purple-500/15 text-[#6B21A8]',
+        blocks: [
+          {
+            subtitle: 'Attendus linguistiques et culturels (Niveau B1)',
+            items: [
+              'Maîtrise morphosyntaxique : emplois de ser / estar, por / para, subjonctif présent et imparfait, concordance des temps, enclise des pronoms.',
+              'Compréhension et expression écrite : saisir l’essentiel d’un texte authentique sur des sujets culturels, sociaux ou historiques du monde hispanophone.',
+              'Repères culturels du Cycle 4 : langages, école et société, voyages et migrations, rencontres avec d’autres cultures.'
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. BANQUE INITIALE D'EXERCICES CALIBRÉS CRPE 2027 (30 EXERCICES VARIÉS)
+    // =========================================================================
+    const INITIAL_QUESTIONS = [
+      // --- FRANÇAIS (6) ---
+      {
+        id: 'fr-qcm-1',
+        subject: 'francais',
+        type: 'qcm',
+        topic: 'Nature et fonction des subordonnées',
+        ref: 'Français • Cycle 4 (Rentrée 2026)',
+        question: 'Dans la phrase : « Je doute qu’il puisse achever ce travail avant demain », quelle est la nature et la fonction de la proposition « qu’il puisse achever ce travail avant demain » ?',
+        options: [
+          'Subordonnée relative, complément de l’antécédent « doute »',
+          'Subordonnée conjonctive complétive, COD du verbe « doute »',
+          'Subordonnée conjonctive circonstancielle de cause',
+          'Subordonnée interrogative indirecte, COD de « doute »'
+        ],
+        correctIndex: 1,
+        explanation: 'Introduite par la conjonction de subordination « que » après le verbe transitif « douter » (au sens de ne pas croire), elle occupe la fonction de complément d’objet direct (COD) du verbe « doute ».'
+      },
+      {
+        id: 'fr-fc-1',
+        subject: 'francais',
+        type: 'flashcard',
+        topic: 'Valeurs de l’imparfait de l’indicatif',
+        ref: 'Français • Système verbal (Cycle 4)',
+        front: 'Quelles sont les 4 valeurs principales de l’imparfait de l’indicatif à identifier au CRPE ?',
+        back: '1. Imparfait descriptif (arrière-plan d’un récit au passé simple).\n2. Imparfait d’habitude / de répétition (aspect itératif).\n3. Imparfait de second plan (action durable non bornée, aspect sécant).\n4. Valeurs modales : imparfait d’atténuation (« Je venais vous demander… ») ou hypothétique après « si ».'
+      },
+      {
+        id: 'fr-tf-1',
+        subject: 'francais',
+        type: 'truefalse',
+        topic: 'Accord du participe passé avec avoir',
+        ref: 'Français • Orthographe grammaticale (Cycle 4)',
+        statement: 'Dans la phrase « Les lettres qu’ils se sont écrites sont émouvantes », le participe passé « écrites » s’accorde avec le COD « qu’ » (mis pour « les lettres ») placé avant le verbe.',
+        isTrue: true,
+        explanation: 'VRAI. Bien que « s’écrire » soit un verbe pronominal de sens réciproque, « se » est ici COI (« écrire à quelqu’un »). Le COD est « qu’ » (= les lettres), placé avant l’auxiliaire être (employé à la place d’avoir), d’où l’accord au féminin pluriel : « écrites ».'
+      },
+      {
+        id: 'fr-ch-1',
+        subject: 'francais',
+        type: 'challenge',
+        topic: 'Analyse morphologique et dérivation',
+        ref: 'Français • Lexique (Cycle 4)',
+        prompt: 'Décomposez morphologiquement l’adjectif « impénétrable » en identifiant son radical, son préfixe, son suffixe et leur valeur sémantique respective.',
+        hint: 'Attention au phénomène d’assimilation consonantique devant la lettre « p ».',
+        solution: '• Préfixe négatif/privatif : « im- » (variante allomorphique de « in- » devant la consonne bilabiale « p »).\n• Radical verbal : « -pénétr- » (du verbe pénétrer).\n• Suffixe adjectival : « -able » (exprime la possibilité passive : « qui peut être pénétré »).\nSens global : « qui ne peut pas être pénétré ».'
+      },
+      {
+        id: 'fr-qcm-2',
+        subject: 'francais',
+        type: 'qcm',
+        topic: 'Figures de style et analyse littéraire',
+        ref: 'Français • Lecture et interprétation (Cycle 4)',
+        question: 'Quelle figure de style reconnaît-on dans l’énoncé : « Cette obscure clarté qui tombe des étoiles » (Corneille, Le Cid) ?',
+        options: [
+          'Une antithèse',
+          'Un oxymore',
+          'Une litote',
+          'Une métonymie'
+        ],
+        correctIndex: 1,
+        explanation: 'L’oxymore réunit directement au sein d’un même groupe syntaxique (ici un groupe nominal : adjectif « obscure » + nom « clarté ») deux termes de sens opposé.'
+      },
+      {
+        id: 'fr-tf-2',
+        subject: 'francais',
+        type: 'truefalse',
+        topic: 'Classe grammaticale de « tout »',
+        ref: 'Français • Classes de mots (Cycle 4)',
+        statement: 'Dans la phrase « Elles étaient tout étonnées de cette nouvelle », le mot « tout » est un adverbe invariable.',
+        isTrue: true,
+        explanation: 'VRAI. Devant un adjectif féminin commençant par une voyelle (« étonnées »), « tout » (au sens de « tout à fait ») est un adverbe et reste invariable. Il ne varie par euphonie que devant un adjectif féminin commençant par une consonne ou un h aspiré (« toutes surprises »).'
+      },
+
+      // --- MATHÉMATIQUES (6) ---
+      {
+        id: 'ma-qcm-1',
+        subject: 'maths',
+        type: 'qcm',
+        topic: 'Arithmétique et décomposition en facteurs premiers',
+        ref: 'Mathématiques • Nombres et calculs (Cycle 4)',
+        question: 'Un fleuriste dispose de 126 roses et 84 tulipes. Il veut composer le maximum de bouquets identiques en utilisant toutes les fleurs. Combien de bouquets pourra-t-il réaliser ?',
+        options: [
+          '14 bouquets',
+          '21 bouquets',
+          '42 bouquets',
+          '63 bouquets'
+        ],
+        correctIndex: 2,
+        explanation: 'On cherche le PGCD(126 ; 84). Or 126 = 2 × 3² × 7 et 84 = 2² × 3 × 7. Le plus grand diviseur commun est 2 × 3 × 7 = 42. Il réalisera 42 bouquets contenant chacun 3 roses et 2 tulipes.'
+      },
+      {
+        id: 'ma-fc-1',
+        subject: 'maths',
+        type: 'flashcard',
+        topic: 'Évolutions en pourcentage et coefficients multiplicateurs',
+        ref: 'Mathématiques • Proportionnalité (Cycle 4)',
+        front: 'Un article subit une hausse de 20 % puis une baisse de 20 %. Retrouve-t-il son prix initial ? Quel est le taux d’évolution global ?',
+        back: 'Non ! Hausse de 20 % → coefficient × 1,20.\nBaisse de 20 % → coefficient × 0,80.\nCoefficient global : 1,20 × 0,80 = 0,96.\nSoit une baisse globale de 4 % (0,96 - 1 = -0,04).'
+      },
+      {
+        id: 'ma-tf-1',
+        subject: 'maths',
+        type: 'truefalse',
+        topic: 'Agrandissement-réduction et aires',
+        ref: 'Mathématiques • Grandeurs et mesures (Cycle 4)',
+        statement: 'Si l’on multiplie toutes les dimensions d’un rectangle par 3, alors son aire est multipliée par 6.',
+        isTrue: false,
+        explanation: 'FAUX. Lors d’un agrandissement de rapport k = 3, les longueurs sont multipliées par k = 3, mais les aires sont multipliées par k² = 3² = 9 (et les volumes par k³ = 27).'
+      },
+      {
+        id: 'ma-ch-1',
+        subject: 'maths',
+        type: 'challenge',
+        topic: 'Calcul littéral et identités remarquables',
+        ref: 'Mathématiques • Calcul littéral (Cycle 4)',
+        prompt: 'Factorisez l’expression A = (2x - 3)² - 25, puis résolvez l’équation A = 0.',
+        hint: 'Reconnaissez la différence de deux carrés : a² - b² = (a - b)(a + b) avec b = 5.',
+        solution: '1. Factorisation : A = (2x - 3)² - 5² = [(2x - 3) - 5][(2x - 3) + 5] = (2x - 8)(2x + 2) = 4(x - 4)(x + 1).\n2. Équation produit nul : A = 0 ⇔ 2x - 8 = 0 ou 2x + 2 = 0 ⇔ x = 4 ou x = -1.\nSolutions : S = {-1 ; 4}.'
+      },
+      {
+        id: 'ma-qcm-2',
+        subject: 'maths',
+        type: 'qcm',
+        topic: 'Fonctions linéaires et affines',
+        ref: 'Mathématiques • Fonctions (Cycle 4)',
+        question: 'Soit f une fonction affine telle que f(2) = 5 et f(6) = 13. Quelle est l’expression algébrique de f(x) ?',
+        options: [
+          'f(x) = 2x + 1',
+          'f(x) = 3x - 1',
+          'f(x) = 0,5x + 4',
+          'f(x) = 2x + 3'
+        ],
+        correctIndex: 0,
+        explanation: 'Le coefficient directeur vaut a = (f(6) - f(2)) / (6 - 2) = (13 - 5) / 4 = 8 / 4 = 2. Puis f(2) = 2×2 + b = 5 ⇒ b = 1. Donc f(x) = 2x + 1.'
+      },
+      {
+        id: 'ma-tf-2',
+        subject: 'maths',
+        type: 'truefalse',
+        topic: 'Probabilités indépendantes',
+        ref: 'Mathématiques • Probabilités (Cycle 4)',
+        statement: 'On lance deux fois de suite une pièce équilibrée. La probabilité d’obtenir au moins une fois « Pile » est égale à 3/4.',
+        isTrue: true,
+        explanation: 'VRAI. L’univers comporte 4 issues équiprobables : (P,P), (P,F), (F,P), (F,F). L’événement contraire « n’obtenir aucun Pile » correspond uniquement à (F,F) de probabilité 1/4. Donc P(au moins un Pile) = 1 - 1/4 = 3/4.'
+      },
+
+      // --- HISTOIRE-GÉO-EMC (6) ---
+      {
+        id: 'hg-qcm-1',
+        subject: 'hgemc',
+        type: 'qcm',
+        topic: 'La Ve République et ses institutions',
+        ref: 'Histoire & EMC • Cycle 4 (Rentrée 2026)',
+        question: 'Quelle réforme constitutionnelle majeure adoptée par référendum en octobre 1962 renforce considérablement la légitimité du président de la Ve République ?',
+        options: [
+          'Le passage du septennat au quinquennat',
+          'L’élection du président de la République au suffrage universel direct',
+          'L’instauration du droit de vote des femmes',
+          'La création du Conseil constitutionnel'
+        ],
+        correctIndex: 1,
+        explanation: 'En octobre 1962, le référendum voulu par Charles de Gaulle instaure l’élection du président de la République au suffrage universel direct (appliquée dès 1965). Le quinquennat date de 2000.'
+      },
+      {
+        id: 'hg-fc-1',
+        subject: 'hgemc',
+        type: 'flashcard',
+        topic: 'La laïcité à l’École de la République',
+        ref: 'EMC • Valeurs et principes de la République (Cycle 4)',
+        front: 'Quelles sont les trois grandes lois fondatrices de la laïcité scolaire et républicaine en France ?',
+        back: '1. Lois Jules Ferry (1881-1882) : école primaire gratuite, laïque et obligatoire.\n2. Loi du 9 décembre 1905 : séparation des Églises et de l’État (liberté de conscience, libre exercice des cultes, neutralité de l’État).\n3. Loi du 15 mars 2004 : interdiction du port de signes ou tenues manifestant ostensiblement une appartenance religieuse dans les écoles, collèges et lycées publics.'
+      },
+      {
+        id: 'hg-tf-1',
+        subject: 'hgemc',
+        type: 'truefalse',
+        topic: 'Les espaces productifs en France',
+        ref: 'Géographie • Dynamiques territoriales (Cycle 4)',
+        statement: 'En France, la métropolisation renforce l’attractivité des grandes aires urbaines (Paris, Lyon, Toulouse, Bordeaux) qui concentrent les emplois qualifiés et les fonctions de commandement.',
+        isTrue: true,
+        explanation: 'VRAI. La métropolisation désigne la concentration croissante des populations, des activités économiques à haute valeur ajoutée et des fonctions de commandement dans les plus grandes villes.'
+      },
+      {
+        id: 'hg-ch-1',
+        subject: 'hgemc',
+        type: 'challenge',
+        topic: 'Chronologie de la Révolution française (1789-1799)',
+        ref: 'Histoire • XVIIIe siècle (Cycle 4)',
+        prompt: 'Replacez dans l’ordre chronologique ces 4 événements clés de la Révolution française et précisez leur année : Proclamation de la Ire République / Déclaration des droits de l’homme et du citoyen (DDHC) / Coup d’État du 18 Brumaire / Chute de Robespierre (9 Thermidor).',
+        hint: 'La période révolutionnaire s’étend de 1789 à 1799.',
+        solution: '1. 26 août 1789 : Adoption de la Déclaration des droits de l’homme et du citoyen (DDHC).\n2. 21-22 septembre 1792 : Abolition de la royauté et proclamation de la Ire République.\n3. 27 juillet 1794 (9 Thermidor an II) : Chute de Robespierre et fin de la Terreur.\n4. 9 novembre 1799 (18 Brumaire an VIII) : Coup d’État de Napoléon Bonaparte instaurant le Consulat.'
+      },
+      {
+        id: 'hg-qcm-2',
+        subject: 'hgemc',
+        type: 'qcm',
+        topic: 'La construction européenne',
+        ref: 'Histoire • Le monde depuis 1945 (Cycle 4)',
+        question: 'Quel traité signé en 1957 institue la Communauté économique européenne (CEE) entre six États fondateurs ?',
+        options: [
+          'Le traité de Maastricht',
+          'Le traité de Rome',
+          'Le traité de Versailles',
+          'Le traité de Lisbonne'
+        ],
+        correctIndex: 1,
+        explanation: 'Le traité de Rome (25 mars 1957) crée la CEE (Marché commun) entre la France, la RFA, l’Italie, la Belgique, les Pays-Bas et le Luxembourg. Le traité de Maastricht (1992) créera ensuite l’Union européenne.'
+      },
+      {
+        id: 'hg-tf-2',
+        subject: 'hgemc',
+        type: 'truefalse',
+        topic: 'La Défense nationale et le parcours citoyen',
+        ref: 'EMC • Engagement et citoyenneté (Cycle 4)',
+        statement: 'Le recensement citoyen à 16 ans est obligatoire pour tous les jeunes Français et permet notamment l’inscription automatique sur les listes électorales à 18 ans.',
+        isTrue: true,
+        explanation: 'VRAI. Le recensement citoyen à 16 ans constitue la première étape du parcours de citoyenneté, suivie de la Journée Défense et Citoyenneté (JDC) et de l’inscription automatique sur les listes électorales à 18 ans.'
+      },
+
+      // --- ARTS 2027-2029 (6) ---
+      {
+        id: 'ar-qcm-1',
+        subject: 'arts',
+        type: 'qcm',
+        topic: 'Éducation musicale : « Le paysage en musique »',
+        ref: 'Arts 2027-2029 • Antonio Vivaldi (1725)',
+        question: 'Dans le 3e mouvement (Presto) du concerto « L’été » (op. 8, RV 315, 1725), quel phénomène naturel Antonio Vivaldi met-il en musique par des traits rapides et des arpèges descendants ?',
+        options: [
+          'Le chant du coucou au printemps',
+          'Un violent orage d’été dévastant les récoltes',
+          'Le cours paisible d’un fleuve à sa source',
+          'Une tempête en haute mer au crépuscule'
+        ],
+        correctIndex: 1,
+        explanation: 'Accompagné d’un sonnet descriptif, le 3e mouvement (Presto en sol mineur) de « L’été » de Vivaldi illustre un orage violent et la grêle qui couche les épis de blé grâce aux gammes fulgurantes des cordes et aux trémolos.'
+      },
+      {
+        id: 'ar-fc-1',
+        subject: 'arts',
+        type: 'flashcard',
+        topic: 'Les 3 œuvres de référence en Éducation musicale',
+        ref: 'Arts 2027-2029 • « Le paysage en musique »',
+        front: 'Citez les 3 œuvres imposées au programme CRPE 2027-2029 pour le thème « Le paysage en musique » avec leurs dates et compositeurs.',
+        back: '1. Antonio Vivaldi : « L’été », Concerto en sol mineur op. 8, RV 315, 3e mouvement (1725) — baroque, musique à programme.\n2. Bedřich Smetana : « La Moldau » (Vltava), extrait de Ma patrie (1874) — poème symphonique romantique.\n3. Claude Nougaro : « Toulouse », extrait de l’album Le Chanteur (1967) — chanson française, paysage urbain et affectif.'
+      },
+      {
+        id: 'ar-qcm-2',
+        subject: 'arts',
+        type: 'qcm',
+        topic: 'Arts plastiques : « Questionner la ressemblance »',
+        ref: 'Arts 2027-2029 • Jacques Aumont (L’image, 2020)',
+        question: 'Dans la réflexion théorique sur l’image (Jacques Aumont, Fozza & Garrat), comment distingue-t-on la ressemblance mimétique de la représentation artistique ?',
+        options: [
+          'La ressemblance exige une copie photographique identique au réel',
+          'La ressemblance est une construction culturelle et plastique fondée sur des codes de reconnaissance, et non un simple double du réel',
+          'Seule la sculpture antique atteint la ressemblance',
+          'L’abstraction rend toute notion de ressemblance impossible en art contemporain'
+        ],
+        correctIndex: 1,
+        explanation: 'Comme le souligne Jacques Aumont (L’image, 2020), la ressemblance n’est jamais une identité absolue avec le référent : elle repose sur des choix plastiques (cadrage, matière, lumière, stylisation, écart) permettant de questionner notre rapport au réel.'
+      },
+      {
+        id: 'ar-tf-1',
+        subject: 'arts',
+        type: 'truefalse',
+        topic: 'Histoire des arts : « La représentation de l’être humain »',
+        ref: 'Arts 2027-2029 • Jean-Luc Martinez (Praxitèle, 2007)',
+        statement: 'Dans la sculpture grecque classique étudiée notamment autour de Praxitèle (IVe siècle av. J.-C.), le contrapposto et le déhanchement en S introduisent souplesse, équilibre dynamique et humanisation du corps divin.',
+        isTrue: true,
+        explanation: 'VRAI. Praxitèle (vers 400-326 av. J.-C., ex. Hermès portant Dionysos enfant ou Aphrodite de Cnide) accentue le déhanchement gracieux, le modelé doux et l’humanisation des figures, rompant avec la rigidité archaïque.'
+      },
+      {
+        id: 'ar-ch-1',
+        subject: 'arts',
+        type: 'challenge',
+        topic: 'Analyse comparée : « La Moldau » et « Toulouse »',
+        ref: 'Arts 2027-2029 • Éducation musicale',
+        prompt: 'Comparez brièvement la manière dont Bedřich Smetana (« La Moldau », 1874) et Claude Nougaro (« Toulouse », 1967) évoquent musicalement un paysage.',
+        hint: 'Pensez au genre musical (instrumental vs chanson), aux timbres utilisés et à la fonction du paysage.',
+        solution: '• Bedřich Smetana (« La Moldau », 1874) : poème symphonique exclusivement instrumental. Le paysage naturel et national tchèque est figuré par le timbre des instruments (flûtes et clarinettes pour les deux sources qui se rejoignent, thème ample des cordes pour le fleuve, cuivres pour la chasse et le château de Vyšehrad).\n• Claude Nougaro (« Toulouse », 1967) : chanson à texte portée par la voix expressive et l’orchestration. Le paysage urbain (« brique rouge », « Garonne », « clochers ») est intime, mémoriel et identitaire, mêlant évocation sonore et poésie.'
+      },
+      {
+        id: 'ar-tf-2',
+        subject: 'arts',
+        type: 'truefalse',
+        topic: 'Histoire des arts : le corps au XXe siècle',
+        ref: 'Arts 2027-2029 • Paul Ardenne (L’image-corps, 2001)',
+        statement: 'Selon Paul Ardenne (L’image-corps), l’art du XXe siècle remet en cause l’idéalisation académique du corps humain pour explorer sa fragmentation, sa matérialité et sa mise en scène performative.',
+        isTrue: true,
+        explanation: 'VRAI. Du cubisme au body art et à la photographie contemporaine, le corps devient au XXe siècle un matériau d’expérimentation plastique, critique et politique, loin du seul canon idéal.'
+      },
+
+      // --- ESPAGNOL NIVEAU B1 (6) ---
+      {
+        id: 'es-qcm-1',
+        subject: 'espagnol',
+        type: 'qcm',
+        topic: 'Emploi de SER et ESTAR (Niveau B1)',
+        ref: 'Espagnol • Grammaire (Cycle 4 / B1 CECRL)',
+        question: 'Complétez correctement la phrase : « Aunque Madrid ___ en el centro de España, hoy el ambiente ___ muy animado por las fiestas. »',
+        options: [
+          'es / es',
+          'está / está',
+          'es / está',
+          'está / es'
+        ],
+        correctIndex: 1,
+        explanation: 'Pour situer géographiquement un lieu dans l’espace, l’espagnol utilise toujours « estar » (« está en el centro »). Pour décrire une ambiance circonstancielle ou un état temporaire (« hoy... muy animado »), on emploie également « estar ».'
+      },
+      {
+        id: 'es-fc-1',
+        subject: 'espagnol',
+        type: 'flashcard',
+        topic: 'L’expression de l’hypothèse et du futur (cuando + subjonctif)',
+        ref: 'Espagnol • Syntaxe (Niveau B1 CECRL)',
+        front: 'Comment traduit-on en espagnol une subordonnée temporelle tournée vers l’avenir introduite par « cuando » (quand) ?',
+        back: 'En espagnol, lorsque « cuando » exprime une action future, il est obligatoirement suivi du SUBJONCTIF PRÉSENT (et jamais du futur comme en français).\nExemple : « Cuando apruebe el concurso en 2027, seré maestro/a. » (Quand je réussirai le concours en 2027, je serai professeur des écoles).'
+      },
+      {
+        id: 'es-tf-1',
+        subject: 'espagnol',
+        type: 'truefalse',
+        topic: 'Distinction POR et PARA',
+        ref: 'Espagnol • Prépositions (Niveau B1 CECRL)',
+        statement: 'Dans la phrase « Estudio todos los días quince minutos para aprobar el concurso », la préposition « para » est employée correctement pour exprimer le but.',
+        isTrue: true,
+        explanation: 'VRAI. « Para + infinitif » exprime le but, l’objectif visé (« afin de réussir »), tandis que « por » exprime la cause, le moyen ou le lieu par où l’on passe.'
+      },
+      {
+        id: 'es-ch-1',
+        subject: 'espagnol',
+        type: 'challenge',
+        topic: 'Transformation au discours indirect passé (Niveau B1)',
+        ref: 'Espagnol • Concordance des temps (B1 CECRL)',
+        prompt: 'Transposez au discours indirect au passé en commençant par « La profesora dijo que… » la phrase directe : « Mañana revisaremos el programa de arte. »',
+        hint: 'Le futur de l’indicatif devient conditionnel présent et « mañana » devient « al día siguiente ».',
+        solution: '« La profesora dijo que al día siguiente revisarían el programa de arte. »\n• « revisaremos » (futur, 1re pers. pl.) → « revisarían » (conditionnel présent, 3e pers. pl.).\n• « mañana » → « al día siguiente ».'
+      },
+      {
+        id: 'es-qcm-2',
+        subject: 'espagnol',
+        type: 'qcm',
+        topic: 'Les verbes affectifs (tipo GUSTAR)',
+        ref: 'Espagnol • Constructions verbales (Cycle 4 / B1)',
+        question: 'Quelle phrase est grammaticalement correcte pour dire « Les œuvres musicales de Vivaldi nous plaisent beaucoup » ?',
+        options: [
+          'Nos gusta mucho las obras musicales de Vivaldi.',
+          'Nos gustan mucho las obras musicales de Vivaldi.',
+          'Nosotros gustamos mucho las obras musicales de Vivaldi.',
+          'Le gustan mucho las obras musicales de Vivaldi a nosotros.'
+        ],
+        correctIndex: 1,
+        explanation: 'Avec « gustar », le sujet grammatical est ce qui plaît (« las obras musicales », pluriel), donc le verbe s’accorde au pluriel : « gustan ». Le pronom COI est « nos ».'
+      },
+      {
+        id: 'es-tf-2',
+        subject: 'espagnol',
+        type: 'truefalse',
+        topic: 'L’enclise des pronoms compléments',
+        ref: 'Espagnol • Pronoms personnels (Niveau B1 CECRL)',
+        statement: 'Avec un verbe à l’infinitif ou au gérondif, le pronom personnel complément peut se souder à la fin du verbe (enclise), comme dans « Quiero explicártelo ».',
+        isTrue: true,
+        explanation: 'VRAI. En espagnol, l’enclise est obligatoire à l’impératif affirmatif (« Dímelo ») et possible (ou placée avant le semi-auxiliaire) avec l’infinitif et le gérondif (« Quiero explicártelo » / « Te lo quiero explicar »).'
+      }
+    ];
+
+    // =========================================================================
+    // 4. ÉTAT PERSISTANT MULTI-COUCHES — SAUVEGARDE TEMPS RÉEL & SÉANCE ACTIVE
+    // =========================================================================
+    const STORAGE_KEY = 'crpe_2027_chrono15_5matieres_v2';
+    const WINDOW_NAME_PREFIX = 'CRPE2027_STATE::';
+    const IDB_NAME = 'crpe_2027_db';
+    const IDB_STORE = 'state_store';
+
+    const isInIframe = (() => {
+      try { return window.self !== window.top; } catch (e) { return true; }
+    })();
+    const isEphemeralProtocol = ['file:', 'blob:', 'data:', 'about:'].includes(window.location.protocol);
+    const isNullOrigin = !window.origin || window.origin === 'null';
+
+    function checkLocalStorageWritable() {
+      try {
+        const testKey = '__crpe_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    const hasLocalStorage = checkLocalStorageWritable();
+    const isVolatileEnvironment = !hasLocalStorage || isEphemeralProtocol || isNullOrigin || isInIframe;
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getYesterdayISO() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function createDefaultStatsBySubject() {
+      const stats = {};
+      Object.keys(SUBJECTS).forEach(subId => {
+        stats[subId] = { answered: 0, correct: 0, masteredIds: [] };
+      });
+      return stats;
+    }
+
+    function normalizeLoadedState(raw) {
+      const today = getTodayISO();
+      const yesterday = getYesterdayISO();
+      const base = {
+        streak: 0,
+        lastStudyDate: null,
+        todayDate: today,
+        todaySeconds: 0,
+        totalSeconds: 0,
+        statsBySubject: createDefaultStatsBySubject(),
+        reviewNotebook: [],
+        questionBank: [...INITIAL_QUESTIONS],
+        activeSession: null,
+        selectedSubjectTab: 'francais',
+        selectedFormatFilter: 'all',
+        openMemoIds: ['memo-arts'],
+        updatedAt: Date.now()
+      };
+
+      if (!raw || typeof raw !== 'object') return base;
+
+      const lastDate = raw.lastStudyDate || null;
+      const validStreak = (lastDate === today || lastDate === yesterday) ? (Number(raw.streak) || 0) : 0;
+      const isSameDay = raw.todayDate === today;
+
+      const mergedStats = createDefaultStatsBySubject();
+      if (raw.statsBySubject && typeof raw.statsBySubject === 'object') {
+        Object.keys(mergedStats).forEach(subId => {
+          if (raw.statsBySubject[subId]) {
+            mergedStats[subId] = {
+              answered: Number(raw.statsBySubject[subId].answered) || 0,
+              correct: Number(raw.statsBySubject[subId].correct) || 0,
+              masteredIds: Array.isArray(raw.statsBySubject[subId].masteredIds) ? raw.statsBySubject[subId].masteredIds : []
+            };
+          }
+        });
+      }
+
+      const bankMap = new Map(INITIAL_QUESTIONS.map(q => [q.id, q]));
+      if (Array.isArray(raw.questionBank)) {
+        raw.questionBank.forEach(item => {
+          if (item && item.id && SUBJECTS[item.subject] && !bankMap.has(item.id)) {
+            bankMap.set(item.id, item);
+          }
+        });
+      }
+
+      return {
+        streak: validStreak,
+        lastStudyDate: lastDate,
+        todayDate: today,
+        todaySeconds: isSameDay ? (Number(raw.todaySeconds) || 0) : 0,
+        totalSeconds: Number(raw.totalSeconds) || 0,
+        statsBySubject: mergedStats,
+        reviewNotebook: Array.isArray(raw.reviewNotebook) ? raw.reviewNotebook : [],
+        questionBank: Array.from(bankMap.values()),
+        activeSession: raw.activeSession && typeof raw.activeSession === 'object' ? raw.activeSession : null,
+        selectedSubjectTab: SUBJECTS[raw.selectedSubjectTab] ? raw.selectedSubjectTab : 'francais',
+        selectedFormatFilter: raw.selectedFormatFilter || 'all',
+        openMemoIds: Array.isArray(raw.openMemoIds) ? raw.openMemoIds : ['memo-arts'],
+        updatedAt: Number(raw.updatedAt) || Date.now()
+      };
+    }
+
+    function readRawFromSyncStorages() {
+      const candidates = [];
+
+      try {
+        if (window.__EMBEDDED_CRPE_STATE__ && typeof window.__EMBEDDED_CRPE_STATE__ === 'object') {
+          candidates.push(window.__EMBEDDED_CRPE_STATE__);
+        }
+      } catch (e) {}
+
+      try {
+        if (window.location.hash && window.location.hash.startsWith('#s=')) {
+          const rawHash = decodeURIComponent(window.location.hash.slice(3));
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(rawHash))));
+          if (decoded && decoded.v === 2) {
+            candidates.push({
+              streak: decoded.s || 0,
+              lastStudyDate: decoded.d || null,
+              todayDate: decoded.td || getTodayISO(),
+              todaySeconds: decoded.ts || 0,
+              totalSeconds: decoded.tot || 0,
+              statsBySubject: decoded.st || {},
+              reviewNotebook: decoded.nb || [],
+              activeSession: decoded.as || null,
+              updatedAt: decoded.u || 1
+            });
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const ls = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('crpe_2027_chrono15_5matieres_v1');
+        if (ls) candidates.push(JSON.parse(ls));
+      } catch (e) {}
+
+      try {
+        const ss = sessionStorage.getItem(STORAGE_KEY);
+        if (ss) candidates.push(JSON.parse(ss));
+      } catch (e) {}
+
+      try {
+        if (typeof window.name === 'string' && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+          candidates.push(JSON.parse(window.name.slice(WINDOW_NAME_PREFIX.length)));
+        }
+      } catch (e) {}
+
+      if (candidates.length === 0) return null;
+      candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      return candidates[0];
+    }
+
+    let appState = normalizeLoadedState(readRawFromSyncStorages());
+    let currentTab = 'home';
+    let isGeneratingAI = false;
+
+    let session = {
+      active: false,
+      completed: false,
+      mode: 'express15',
+      targetSubject: null,
+      formatFilter: 'all',
+      isTimed15: true,
+      remainingSeconds: 900,
+      elapsedSeconds: 0,
+      paused: false,
+      timerInterval: null,
+      queue: [],
+      currentIndex: 0,
+      answeredCurrent: false,
+      userSelectedOption: null,
+      cardFlipped: false,
+      challengeRevealed: false,
+      sessionCorrect: 0,
+      sessionTotal: 0,
+      lastNotifiedBlock: 1
+    };
+
+    function writeToIndexedDB(serialized) {
+      try {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => {
+          try {
+            const db = req.result;
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(serialized, STORAGE_KEY);
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    function hydrateFromIndexedDB() {
+      try {
+        if (!window.indexedDB) return;
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => {
+          try {
+            const db = req.result;
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const getReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+            getReq.onsuccess = () => {
+              if (getReq.result) {
+                const parsed = JSON.parse(getReq.result);
+                if ((parsed.updatedAt || 0) > (appState.updatedAt || 0)) {
+                  appState = normalizeLoadedState(parsed);
+                  updateHeaderUI();
+                  if (!session.active) renderViewport();
+                }
+              }
+            };
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    function persistActiveSessionSnapshot() {
+      if (session.active && !session.completed && Array.isArray(session.queue) && session.queue.length > 0) {
+        appState.activeSession = {
+          mode: session.mode,
+          targetSubject: session.targetSubject,
+          formatFilter: session.formatFilter,
+          isTimed15: session.isTimed15,
+          remainingSeconds: session.remainingSeconds,
+          elapsedSeconds: session.elapsedSeconds,
+          queueIds: session.queue.map(q => q.id),
+          currentIndex: session.currentIndex,
+          answeredCurrent: session.answeredCurrent,
+          userSelectedOption: session.userSelectedOption,
+          cardFlipped: session.cardFlipped,
+          challengeRevealed: session.challengeRevealed,
+          sessionCorrect: session.sessionCorrect,
+          sessionTotal: session.sessionTotal,
+          lastNotifiedBlock: session.lastNotifiedBlock,
+          savedAt: Date.now()
+        };
+      }
+    }
+
+    function saveState() {
+      persistActiveSessionSnapshot();
+      appState.updatedAt = Date.now();
+      const serialized = JSON.stringify(appState);
+
+      try { localStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+      try { sessionStorage.setItem(STORAGE_KEY, serialized); } catch (e) {}
+      try { window.name = WINDOW_NAME_PREFIX + serialized; } catch (e) {}
+      writeToIndexedDB(serialized);
+
+      try {
+        if (!isEphemeralProtocol && window.history && window.history.replaceState) {
+          const compactCode = buildCompactBackupCode();
+          window.history.replaceState(null, '', '#s=' + encodeURIComponent(compactCode));
+        }
+      } catch (e) {}
+
+      updateHeaderUI();
+    }
+
+    // =========================================================================
+    // 4B. MODALE DE DIAGNOSTIC, CODE DE SAUVEGARDE & EXPORT HTML AUTONOME
+    // =========================================================================
+    function buildCompactBackupCode() {
+      const compact = {
+        v: 2,
+        u: appState.updatedAt || Date.now(),
+        s: appState.streak,
+        d: appState.lastStudyDate,
+        td: appState.todayDate,
+        ts: appState.todaySeconds,
+        tot: appState.totalSeconds,
+        st: appState.statsBySubject,
+        nb: appState.reviewNotebook,
+        as: appState.activeSession
+      };
+      const json = JSON.stringify(compact);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+
+    function applyCompactBackupCode(rawCode) {
+      const cleaned = (rawCode || '').trim();
+      if (!cleaned) return false;
+      const decoded = decodeURIComponent(escape(atob(cleaned)));
+      const compact = JSON.parse(decoded);
+      if (!compact || compact.v !== 2) return false;
+
+      appState.streak = compact.s || 0;
+      appState.lastStudyDate = compact.d || null;
+      appState.todayDate = compact.td || getTodayISO();
+      appState.todaySeconds = compact.ts || 0;
+      appState.totalSeconds = compact.tot || 0;
+      if (compact.st) appState.statsBySubject = compact.st;
+      if (Array.isArray(compact.nb)) appState.reviewNotebook = compact.nb;
+      appState.activeSession = compact.as || null;
+      saveState();
+      return true;
+    }
+
+    function openBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      const diag = document.getElementById('storage-diagnostic-box');
+      const field = document.getElementById('backup-code-field');
+      if (!modal || !diag || !field) return;
+
+      if (isVolatileEnvironment) {
+        diag.className = 'rounded-2xl p-3 text-xs leading-relaxed border bg-pink-100 border-pink-300 text-[#831843]';
+        diag.innerHTML = `
+          <strong>Astuce GitHub & iPhone 🌸 :</strong><br>
+          Télécharge le fichier <strong>index.html</strong> ci-dessous pour le déposer sur ton dépôt GitHub <strong>CRPE2027</strong>. Une fois sur GitHub Pages, la sauvegarde est 100 % automatique à vie !
+        `;
+      } else {
+        diag.className = 'rounded-2xl p-3 text-xs leading-relaxed border bg-emerald-50 border-emerald-300 text-emerald-900';
+        diag.innerHTML = `
+          <strong>✓ Sauvegarde automatique active :</strong><br>
+          Ta progression est enregistrée à chaque seconde sur ton téléphone.
+        `;
+      }
+
+      field.value = buildCompactBackupCode();
+      modal.classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function copyBackupCode() {
+      const code = buildCompactBackupCode();
+      const field = document.getElementById('backup-code-field');
+      if (field) field.value = code;
+
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = code;
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.focus();
+        tempInput.select();
+        tempInput.setSelectionRange(0, 99999);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+        if (ok) {
+          showToast('Code de sauvegarde copié ! 📋💖', 'success');
+          return;
+        }
+      } catch (e) {}
+
+      openBackupModal();
+      showToast('Sélectionne et copie le code affiché.', 'info');
+    }
+
+    async function pasteBackupCodeDirect() {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const text = await navigator.clipboard.readText();
+          if (text && applyCompactBackupCode(text)) {
+            showToast('Progression restaurée ! 🌸✓', 'success');
+            renderViewport();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      openBackupModal();
+      const field = document.getElementById('backup-code-field');
+      if (field) {
+        field.value = '';
+        field.focus();
+      }
+      showToast('Colle ton code dans la case puis appuie sur Restaurer.', 'info');
+    }
+
+    function restoreFromBackupCode() {
+      const field = document.getElementById('backup-code-field');
+      if (!field || !field.value.trim()) {
+        showToast('Colle d’abord un code de sauvegarde.', 'warning');
+        return;
+      }
+      try {
+        if (!applyCompactBackupCode(field.value)) throw new Error('Invalid');
+        closeBackupModal();
+        showToast('Progression restaurée avec succès ! 🌸✓', 'success');
+        renderViewport();
+      } catch (e) {
+        showToast('Code invalide. Vérifie qu’il a été copié en entier.', 'warning');
+      }
+    }
+
+    function downloadSavedAppHTML() {
+      try {
+        saveState();
+        const stateJSON = JSON.stringify(appState).replace(/<\/script>/gi, '<\\/script>');
+        let htmlDoc = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const injectTag = `<script>window.__EMBEDDED_CRPE_STATE__ = ${stateJSON};<\/script>\n</head>`;
+        htmlDoc = htmlDoc.replace(/<script>window\.__EMBEDDED_CRPE_STATE__ = [\s\S]*?<\/script>\n?/gi, '');
+        htmlDoc = htmlDoc.replace('</head>', injectTag);
+
+        const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Fichier index.html téléchargé ! ⬇️🌸', 'success');
+      } catch (e) {
+        showToast('Utilise le bouton Copier mon code pour sauvegarder.', 'warning');
+      }
+    }
+
+    function addManualMinutes(mins) {
+      const addedSec = mins * 60;
+      appState.todayDate = getTodayISO();
+      appState.todaySeconds = (appState.todaySeconds || 0) + addedSec;
+      appState.totalSeconds = (appState.totalSeconds || 0) + addedSec;
+      recordDailyStreak();
+      saveState();
+      const field = document.getElementById('backup-code-field');
+      if (field) field.value = buildCompactBackupCode();
+      showToast(`+${mins} minutes ajoutées à ta séance du jour ! 💖`, 'success');
+      if (!session.active) renderViewport();
+    }
+
+    // =========================================================================
+    // 5. UTILITAIRES D'AFFICHAGE & NOTIFICATIONS
+    // =========================================================================
+    function formatClock(totalSeconds) {
+      const safe = Math.max(0, Math.floor(totalSeconds || 0));
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatMultiline(str) {
+      return escapeHTML(str).replace(/\n/g, '<br>');
+    }
+
+    function showToast(message, type = 'info') {
+      const zone = document.getElementById('toast-zone');
+      if (!zone) return;
+      const styles = {
+        success: 'bg-gradient-to-r from-pink-600 to-rose-600 text-white border-pink-300',
+        warning: 'bg-[#831843] text-pink-50 border-pink-400',
+        info: 'bg-[#6B1243] text-white border-pink-300'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl border text-xs font-extrabold shadow-lg animate-enter text-center ${styles[type] || styles.info}`;
+      el.textContent = message;
+      zone.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. MISE À JOUR EN-TÊTE & NAVIGATION
+    // =========================================================================
+    function updateHeaderUI() {
+      // Compte à rebours jusqu'au 15 mars 2027
+      const examDate = new Date(2027, 2, 15);
+      const today = new Date();
+      const diffDays = Math.max(0, Math.ceil((examDate - today) / (1000 * 60 * 60 * 24)));
+      const cdEl = document.getElementById('countdown-label');
+      if (cdEl) {
+        cdEl.textContent = diffDays > 0
+          ? `J-${diffDays} avant mars 2027 • 5 matières 🌸`
+          : `Session CRPE 2027 • 5 matières 🌸`;
+      }
+
+      const streakEl = document.getElementById('streak-value');
+      if (streakEl) streakEl.textContent = appState.streak || 0;
+
+      const dotEl = document.getElementById('storage-dot');
+      if (dotEl) {
+        dotEl.className = isVolatileEnvironment
+          ? 'w-2 h-2 rounded-full bg-pink-500 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-emerald-500';
+      }
+
+      const secToday = appState.todaySeconds || 0;
+      const pct = Math.min(100, Math.round((secToday / 900) * 100));
+
+      const goalText = document.getElementById('daily-goal-text');
+      const goalBar = document.getElementById('daily-goal-bar');
+      if (goalText) {
+        goalText.textContent = secToday >= 900
+          ? `15:00 / 15:00 • Objectif validé ! 💖`
+          : `${formatClock(secToday)} / 15:00`;
+      }
+      if (goalBar) goalBar.style.width = `${pct}%`;
+
+      const badge = document.getElementById('notebook-badge');
+      if (badge) {
+        const count = appState.reviewNotebook.length;
+        badge.textContent = count;
+        if (count > 0) badge.classList.remove('hidden');
+        else badge.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tabName) {
+      if (session.active && !session.completed) {
+        // Sauvegarde automatique de la séance en cours avant de changer d'onglet
+        stopTimer();
+        session.active = false;
+        saveState();
+      }
+      session.completed = false;
+      currentTab = tabName;
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.classList.remove('text-[#BE185D]', 'bg-pink-500/15');
+        btn.classList.add('text-pink-900/60');
+      });
+      const activeBtn = document.getElementById(`tab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-pink-900/60');
+        activeBtn.classList.add('text-[#BE185D]', 'bg-pink-500/15');
+      }
+
+      renderViewport();
+    }
+
+    function renderViewport() {
+      const container = document.getElementById('main-viewport');
+      if (!container) return;
+
+      if (session.active) {
+        renderActiveSession(container);
+        return;
+      }
+      if (session.completed) {
+        renderSessionSummary(container);
+        return;
+      }
+
+      if (currentTab === 'home') renderHomeView(container);
+      else if (currentTab === 'subjects') renderSubjectsView(container);
+      else if (currentTab === 'programme') renderProgrammeView(container);
+      else if (currentTab === 'notebook') renderNotebookView(container);
+    }
+
+    // =========================================================================
+    // 7. BANNIÈRE DE REPRISE DE SÉANCE EN COURS
+    // =========================================================================
+    function clearSavedSession() {
+      appState.activeSession = null;
+      saveState();
+      showToast('Séance en attente effacée.', 'info');
+      renderViewport();
+    }
+
+    function getSavedSessionBannerHTML() {
+      const saved = appState.activeSession;
+      if (!saved || !Array.isArray(saved.queueIds) || saved.queueIds.length === 0) return '';
+
+      const qNum = Math.min(saved.queueIds.length, (saved.currentIndex || 0) + 1);
+      const totalQ = saved.queueIds.length;
+      const timeLabel = saved.isTimed15
+        ? `Reste ${formatClock(saved.remainingSeconds)}`
+        : `${formatClock(saved.elapsedSeconds)} écoulées`;
+
+      return `
+        <div class="bg-[#FFF5FA] rounded-3xl p-4 border-2 border-pink-400/70 shadow-sm space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-500/15 text-[#BE185D]">
+                🎀 Séance enregistrée en cours
+              </span>
+              <h2 class="text-sm font-extrabold text-[#6B1243] mt-1">Reprendre là où tu t’étais arrêtée</h2>
+              <p class="text-xs text-pink-900/75 mt-0.5">
+                Question <strong>${qNum} / ${totalQ}</strong> • <strong>${timeLabel}</strong>
+              </p>
+            </div>
+            <button onclick="clearSavedSession()" class="text-[11px] font-bold text-pink-700/70 hover:text-pink-900 px-2 py-1" title="Ignorer">
+              ✕
+            </button>
+          </div>
+          <button onclick="resumeSavedSession()" class="min-h-[44px] w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-extrabold text-xs shadow-xs flex items-center justify-center gap-2">
+            <span>▶️</span>
+            <span>Reprendre ma séance</span>
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. ONGLET 1 : ACCUEIL ROSE GIRLY
+    // =========================================================================
+    function renderHomeView(container) {
+      const totalAnswered = Object.values(appState.statsBySubject).reduce((acc, s) => acc + s.answered, 0);
+      const totalCorrect = Object.values(appState.statsBySubject).reduce((acc, s) => acc + s.correct, 0);
+      const globalAcc = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
+      const resumeBannerHTML = getSavedSessionBannerHTML();
+
+      const saveCardHTML = isVolatileEnvironment ? `
+        <div class="bg-[#FFF5FA] rounded-3xl p-3.5 border border-pink-300 shadow-2xs space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base">💾</span>
+              <div>
+                <h2 class="text-xs font-extrabold text-[#6B1243]">Télécharger & Sauvegarder 🌸</h2>
+                <p class="text-[11px] text-pink-900/75 leading-snug mt-0.5">
+                  Récupère ton fichier <strong>index.html</strong> pour GitHub ou copie ton code en 1 clic.
+                </p>
+              </div>
+            </div>
+            <button onclick="openBackupModal()" class="text-[11px] font-bold text-[#DB2777] underline shrink-0">Plus</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="downloadSavedAppHTML()" class="min-h-[42px] py-2 px-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-2xs">
+              <span>⬇️</span>
+              <span>index.html</span>
+            </button>
+            <button onclick="copyBackupCode()" class="min-h-[42px] py-2 px-3 rounded-2xl bg-white hover:bg-pink-50 border border-pink-300 text-[#6B1243] font-extrabold text-xs flex items-center justify-center gap-1.5">
+              <span>📋</span>
+              <span>Copier code</span>
+            </button>
+          </div>
+        </div>
+      ` : '';
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-enter">
+          ${resumeBannerHTML}
+
+          <!-- CARTE PRINCIPALE : SÉANCE EXPRESS 15 MIN ROSE GLAM -->
+          <div class="bg-gradient-to-br from-[#EC4899] via-[#DB2777] to-[#9D174D] rounded-3xl p-5 text-white shadow-lg shadow-pink-500/25 relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/20 blur-xl"></div>
+            <div class="absolute -left-8 -bottom-10 w-32 h-32 rounded-full bg-fuchsia-300/30 blur-xl"></div>
+
+            <div class="relative z-10">
+              <div class="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-bold mb-2.5">
+                <span>⏱️</span> 15:00 • 3 blocs de 5 min ✨
+              </div>
+              <h1 class="text-xl font-extrabold leading-snug mb-1.5">Ta séance quotidienne CRPE 2027 🌸</h1>
+              <p class="text-pink-100 text-xs leading-relaxed mb-4">
+                Révise tes 5 matières en douceur et avec rythme : Bloc 1 Français & Maths, Bloc 2 Histoire-Géo-EMC & Espagnol B1, Bloc 3 Arts 2027.
+              </p>
+
+              <!-- Aperçu des 3 blocs -->
+              <div class="grid grid-cols-3 gap-1.5 mb-4">
+                <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-2 border border-white/20">
+                  <div class="text-[10px] font-bold text-pink-200">Bloc 1 • 5'</div>
+                  <div class="text-[11px] font-bold leading-tight mt-0.5">Français & Maths</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-2 border border-white/20">
+                  <div class="text-[10px] font-bold text-pink-200">Bloc 2 • 5'</div>
+                  <div class="text-[11px] font-bold leading-tight mt-0.5">Hist-Géo & Esp. B1</div>
+                </div>
+                <div class="bg-white/15 backdrop-blur-xs rounded-2xl p-2 border border-white/20">
+                  <div class="text-[10px] font-bold text-pink-200">Bloc 3 • 5'</div>
+                  <div class="text-[11px] font-bold leading-tight mt-0.5">Arts 2027-2029</div>
+                </div>
+              </div>
+
+              <button onclick="startSession('express15', null, 'all', true)" class="min-h-[48px] w-full bg-white hover:bg-pink-50 active:scale-[0.99] text-[#BE185D] font-display font-extrabold text-sm py-3.5 px-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2">
+                <span>💖</span>
+                <span>Lancer ma séance Express 15 min</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- INDICATEURS SYNTHÉTIQUES -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-[#FFF5FA] rounded-2xl p-3 border border-pink-200/90 text-center shadow-2xs">
+              <div class="text-base font-extrabold text-[#DB2777]">${appState.questionBank.length}</div>
+              <div class="text-[10px] font-semibold text-pink-900/70 mt-0.5">Exercices prêts</div>
+            </div>
+            <div class="bg-[#FFF5FA] rounded-2xl p-3 border border-pink-200/90 text-center shadow-2xs">
+              <div class="text-base font-extrabold text-emerald-600">${totalAnswered > 0 ? globalAcc + '%' : '—'}</div>
+              <div class="text-[10px] font-semibold text-pink-900/70 mt-0.5">Taux réussite</div>
+            </div>
+            <div class="bg-[#FFF5FA] rounded-2xl p-3 border border-pink-200/90 text-center shadow-2xs">
+              <div class="text-base font-extrabold text-fuchsia-600">${appState.reviewNotebook.length}</div>
+              <div class="text-[10px] font-semibold text-pink-900/70 mt-0.5">À revoir</div>
+            </div>
+          </div>
+
+          ${saveCardHTML}
+
+          <!-- ACCÈS RAPIDE AUX 5 MATIÈRES -->
+          <div>
+            <div class="flex items-center justify-between mb-2.5 px-0.5">
+              <h2 class="text-sm font-extrabold text-[#6B1243]">Accès rapide aux 5 matières 🎀</h2>
+              <span class="text-[11px] font-semibold text-pink-700/80">Révision ciblée</span>
+            </div>
+
+            <div class="space-y-2.5">
+              ${Object.values(SUBJECTS).map(sub => {
+                const st = appState.statsBySubject[sub.id] || { answered: 0, correct: 0 };
+                const mastery = st.answered > 0 ? Math.round((st.correct / st.answered) * 100) : 0;
+                const count = appState.questionBank.filter(q => q.subject === sub.id).length;
+
+                return `
+                  <button onclick="startSession('subject', '${sub.id}', 'all', false)" class="min-h-[64px] w-full text-left bg-[#FFF5FA] hover:bg-white hover:border-pink-400 active:scale-[0.99] rounded-2xl p-3.5 border border-pink-200/90 shadow-2xs transition-all flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-11 h-11 rounded-2xl ${sub.badgeBg} ${sub.badgeBorder} border flex items-center justify-center text-xl shrink-0">
+                        ${sub.icon}
+                      </div>
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                          <span class="font-display font-bold text-sm text-[#4A0E2E] truncate">${sub.name}</span>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sub.badgeBg} ${sub.badgeText}">${count} ex.</span>
+                        </div>
+                        <p class="text-[11px] text-pink-900/70 truncate mt-0.5">${sub.description}</p>
+                        <div class="flex items-center gap-2 mt-1.5">
+                          <div class="w-24 h-1.5 bg-pink-200/80 rounded-full overflow-hidden">
+                            <div class="h-full ${sub.barColor} rounded-full" style="width: ${mastery}%"></div>
+                          </div>
+                          <span class="text-[10px] font-bold text-pink-800/75">${st.answered > 0 ? mastery + '% maîtrise' : 'Nouveau'}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <span class="w-9 h-9 rounded-xl bg-pink-100 border border-pink-300 flex items-center justify-center text-[#DB2777] font-bold text-xs shrink-0">
+                      ▶
+                    </span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ONGLET 2 : MATIÈRES & GÉNÉRATION IA INFINIE
+    // =========================================================================
+    function selectSubjectTab(subjectId) {
+      appState.selectedSubjectTab = subjectId;
+      saveState();
+      renderViewport();
+    }
+
+    function selectFormatFilter(formatId) {
+      appState.selectedFormatFilter = formatId;
+      saveState();
+      renderViewport();
+    }
+
+    function renderSubjectsView(container) {
+      const activeSubId = SUBJECTS[appState.selectedSubjectTab] ? appState.selectedSubjectTab : 'francais';
+      const sub = SUBJECTS[activeSubId];
+      const activeFormat = appState.selectedFormatFilter || 'all';
+
+      const allSubQuestions = appState.questionBank.filter(q => q.subject === sub.id);
+      const filteredQuestions = activeFormat === 'all'
+        ? allSubQuestions
+        : allSubQuestions.filter(q => q.type === activeFormat);
+
+      const st = appState.statsBySubject[sub.id] || { answered: 0, correct: 0 };
+      const mastery = st.answered > 0 ? Math.round((st.correct / st.answered) * 100) : 0;
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-enter">
+          <!-- SÉLECTEUR HORIZONTAL DES 5 MATIÈRES -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            ${Object.values(SUBJECTS).map(item => {
+              const isSelected = item.id === sub.id;
+              return `
+                <button onclick="selectSubjectTab('${item.id}')" class="min-h-[44px] px-3.5 py-2 rounded-2xl text-xs font-extrabold whitespace-nowrap border transition-all flex items-center gap-1.5 shrink-0 ${isSelected ? 'bg-gradient-to-r from-pink-500 to-rose-600 text-white border-pink-500 shadow-xs' : 'bg-[#FFF5FA] text-[#6B1243] border-pink-200 hover:border-pink-400'}">
+                  <span>${item.icon}</span>
+                  <span>${item.short}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- CARTE RÉCAPITULATIVE DE LA MATIÈRE -->
+          <div class="bg-[#FFF5FA] rounded-3xl p-4 border border-pink-200/90 shadow-2xs space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${sub.badgeBg} ${sub.badgeText}">
+                  ${sub.epreuve}
+                </span>
+                <h1 class="text-lg font-extrabold text-[#4A0E2E] mt-1.5 flex items-center gap-2">
+                  <span>${sub.icon}</span>
+                  <span>${sub.name}</span>
+                </h1>
+                <p class="text-xs text-pink-900/75 mt-0.5">${sub.description}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-lg font-extrabold text-[#DB2777]">${st.answered > 0 ? mastery + '%' : '—'}</div>
+                <div class="text-[10px] font-semibold text-pink-800/60">Maîtrise</div>
+              </div>
+            </div>
+
+            <!-- FILTRES PAR FORMAT -->
+            <div class="flex flex-wrap gap-1.5 pt-1">
+              <button onclick="selectFormatFilter('all')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${activeFormat === 'all' ? 'bg-[#831843] text-white border-[#831843]' : 'bg-white text-[#6B1243] border-pink-200'}">
+                Tous (${allSubQuestions.length})
+              </button>
+              ${Object.entries(FORMAT_META).map(([key, meta]) => {
+                const cnt = allSubQuestions.filter(q => q.type === key).length;
+                return `
+                  <button onclick="selectFormatFilter('${key}')" class="px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${activeFormat === key ? 'bg-[#831843] text-white border-[#831843]' : 'bg-white text-[#6B1243] border-pink-200'}">
+                    ${meta.icon} ${meta.label} (${cnt})
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- BOUTONS D'ACTION : LANCER OU GÉNÉRER PAR IA -->
+            <div class="grid grid-cols-1 gap-2 pt-1">
+              <button onclick="startSession('subject', '${sub.id}', '${activeFormat}', false)" ${filteredQuestions.length === 0 ? 'disabled' : ''} class="min-h-[48px] w-full bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-600 hover:opacity-95 disabled:opacity-40 text-white font-display font-extrabold text-xs py-3 px-4 rounded-2xl shadow-sm transition-all flex items-center justify-center gap-2">
+                <span>💖</span>
+                <span>Réviser ${sub.short} (${filteredQuestions.length} exercice${filteredQuestions.length > 1 ? 's' : ''})</span>
+              </button>
+
+              <button onclick="generateMoreQuestionsAI('${sub.id}')" ${isGeneratingAI ? 'disabled' : ''} class="min-h-[46px] w-full bg-pink-500/12 hover:bg-pink-500/20 border border-pink-400/50 text-[#9D174D] font-bold text-xs py-2.5 px-4 rounded-2xl transition-all flex items-center justify-center gap-2">
+                <span>${isGeneratingAI ? '⏳' : '✨'}</span>
+                <span>${isGeneratingAI ? 'Création IA en cours (5 exercices)…' : 'Générer 5 nouveaux exercices IA (' + sub.short + ')'}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- APERÇU DES NOTIONS DISPONIBLES -->
+          <div class="space-y-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-pink-900/75 px-1">
+              Exercices disponibles (${filteredQuestions.length})
+            </h2>
+            ${filteredQuestions.map(q => {
+              const fmt = FORMAT_META[q.type] || FORMAT_META.qcm;
+              const isPinned = appState.reviewNotebook.includes(q.id);
+              return `
+                <div class="bg-[#FFF5FA] rounded-2xl p-3.5 border border-pink-200/90 flex items-center justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-white border border-pink-200 text-[#6B1243]">
+                        ${fmt.icon} ${fmt.label}
+                      </span>
+                      <span class="text-[10px] text-pink-800/65 truncate">${escapeHTML(q.ref)}</span>
+                    </div>
+                    <div class="text-xs font-bold text-[#4A0E2E] mt-1 truncate">${escapeHTML(q.topic)}</div>
+                  </div>
+                  <button onclick="toggleNotebookItem('${q.id}')" class="min-h-[38px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border shrink-0 ${isPinned ? 'bg-pink-500/20 text-[#9D174D] border-pink-400' : 'bg-white text-pink-700/70 border-pink-200'}">
+                    ${isPinned ? '📌' : '🔖'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. ONGLET 3 : PROGRAMME OFFICIEL CRPE 2027
+    // =========================================================================
+    function toggleProgrammeSection(secId) {
+      const idx = appState.openMemoIds.indexOf(secId);
+      if (idx >= 0) appState.openMemoIds.splice(idx, 1);
+      else appState.openMemoIds.push(secId);
+      saveState();
+      renderViewport();
+    }
+
+    function renderProgrammeView(container) {
+      container.innerHTML = `
+        <div class="space-y-3.5 animate-enter">
+          <div class="bg-[#FFF5FA] rounded-3xl p-4 border border-pink-200/90 shadow-2xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-500/15 text-[#9D174D]">
+              Référentiel Officiel • Session 2027 🌸
+            </span>
+            <h1 class="text-lg font-extrabold text-[#4A0E2E] mt-1.5">Programme du CRPE 2027</h1>
+            <p class="text-xs text-pink-900/75 mt-0.5 leading-relaxed">
+              Repères officiels des 5 disciplines : programmes du Cycle 4 en vigueur à la rentrée 2026, programme complémentaire Arts 2027-2029 et niveau B1 en Espagnol.
+            </p>
+          </div>
+
+          ${PROGRAMME_SECTIONS.map(sec => {
+            const isOpen = appState.openMemoIds.includes(sec.id);
+            return `
+              <div class="bg-[#FFF5FA] rounded-3xl border border-pink-200/90 overflow-hidden shadow-2xs">
+                <button onclick="toggleProgrammeSection('${sec.id}')" class="w-full text-left p-4 flex items-center justify-between gap-3">
+                  <div>
+                    <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full ${sec.badgeStyle}">
+                      ${escapeHTML(sec.badge)}
+                    </span>
+                    <h2 class="text-sm font-extrabold text-[#4A0E2E] mt-1.5">${escapeHTML(sec.title)}</h2>
+                  </div>
+                  <span class="w-8 h-8 rounded-xl bg-white border border-pink-200 flex items-center justify-center text-xs font-bold text-[#DB2777] shrink-0">
+                    ${isOpen ? '▲' : '▼'}
+                  </span>
+                </button>
+
+                ${isOpen ? `
+                  <div class="px-4 pb-4 space-y-3 border-t border-pink-200/80 pt-3">
+                    ${sec.blocks.map(bl => `
+                      <div class="rounded-2xl p-3 border ${sec.accent} space-y-1.5">
+                        <h3 class="text-xs font-extrabold text-[#6B1243]">${escapeHTML(bl.subtitle)}</h3>
+                        <ul class="space-y-1.5">
+                          ${bl.items.map(line => `
+                            <li class="text-xs text-[#4A0E2E] leading-relaxed flex items-start gap-2">
+                              <span class="text-[#DB2777] font-bold mt-0.5">✿</span>
+                              <span>${escapeHTML(line)}</span>
+                            </li>
+                          `).join('')}
+                        </ul>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. ONGLET 4 : CARNET À REVOIR
+    // =========================================================================
+    function toggleNotebookItem(qId) {
+      const idx = appState.reviewNotebook.indexOf(qId);
+      if (idx >= 0) {
+        appState.reviewNotebook.splice(idx, 1);
+        showToast('Retiré du Carnet à revoir 🌸', 'info');
+      } else {
+        appState.reviewNotebook.push(qId);
+        showToast('Ajouté au Carnet à revoir 📌💖', 'warning');
+      }
+      saveState();
+      renderViewport();
+    }
+
+    function renderNotebookView(container) {
+      const byId = new Map(appState.questionBank.map(q => [q.id, q]));
+      const savedItems = appState.reviewNotebook.map(id => byId.get(id)).filter(Boolean);
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-enter">
+          <div class="bg-[#FFF5FA] rounded-3xl p-4 border border-pink-200/90 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-500/15 text-[#9D174D]">
+                  Consolidation ciblée ✨
+                </span>
+                <h1 class="text-lg font-extrabold text-[#4A0E2E] mt-1">Carnet à revoir (${savedItems.length})</h1>
+              </div>
+              <span class="text-2xl">🎀</span>
+            </div>
+            <p class="text-xs text-pink-900/75 leading-relaxed">
+              Tes erreurs et les notions que tu as épinglées s’enregistrent automatiquement ici pour les retravailler jusqu’à maîtrise complète.
+            </p>
+
+            ${savedItems.length > 0 ? `
+              <button onclick="startSession('notebook', null, 'all', false)" class="min-h-[48px] w-full bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:opacity-95 text-white font-display font-extrabold text-xs py-3 px-4 rounded-2xl shadow-xs transition-all flex items-center justify-center gap-2">
+                <span>🔁</span>
+                <span>Lancer une session de rattrapage (${savedItems.length})</span>
+              </button>
+            ` : ''}
+          </div>
+
+          ${savedItems.length === 0 ? `
+            <div class="bg-[#FFF5FA] rounded-3xl p-8 border border-pink-200/90 text-center space-y-2">
+              <div class="text-3xl">🌸</div>
+              <h2 class="text-sm font-extrabold text-[#4A0E2E]">Ton carnet est tout propre !</h2>
+              <p class="text-xs text-pink-900/70">
+                Aucune notion en attente. Lance ta séance quotidienne de 15 minutes ou épingle des fiches depuis l’onglet Matières.
+              </p>
+            </div>
+          ` : `
+            <div class="space-y-2.5">
+              ${savedItems.map(q => {
+                const sub = SUBJECTS[q.subject] || SUBJECTS.francais;
+                const fmt = FORMAT_META[q.type] || FORMAT_META.qcm;
+                const summaryText = q.explanation || q.back || q.solution || '';
+
+                return `
+                  <div class="bg-[#FFF5FA] rounded-2xl p-3.5 border border-pink-200/90 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sub.badgeBg} ${sub.badgeText}">
+                          ${sub.icon} ${sub.short}
+                        </span>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-pink-200 text-[#6B1243]">
+                          ${fmt.icon} ${fmt.label}
+                        </span>
+                      </div>
+                      <button onclick="toggleNotebookItem('${q.id}')" class="text-[11px] font-bold text-emerald-700 hover:underline px-2 py-1">
+                        ✓ Maîtrisé
+                      </button>
+                    </div>
+
+                    <div class="text-xs font-extrabold text-[#4A0E2E]">${escapeHTML(q.topic)}</div>
+                    <p class="text-[11px] text-[#4A0E2E]/90 leading-relaxed bg-white p-2.5 rounded-xl border border-pink-200/80">
+                      ${formatMultiline(summaryText)}
+                    </p>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. GESTION DES SÉANCES, REPRISE & CHRONOMÈTRE (15:00 / 3 BLOCS DE 5 MIN)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getCurrentExpressBlock() {
+      if (session.remainingSeconds > 600) return 1;
+      if (session.remainingSeconds > 300) return 2;
+      return 3;
+    }
+
+    function buildSessionQueue(mode, subjectId, formatFilter) {
+      let pool = [...appState.questionBank];
+
+      if (mode === 'notebook') {
+        const setIds = new Set(appState.reviewNotebook);
+        return shuffleArray(pool.filter(q => setIds.has(q.id)));
+      }
+
+      if (mode === 'subject' && subjectId) {
+        pool = pool.filter(q => q.subject === subjectId);
+        if (formatFilter && formatFilter !== 'all') {
+          pool = pool.filter(q => q.type === formatFilter);
+        }
+        return shuffleArray(pool);
+      }
+
+      const block1Pool = shuffleArray(pool.filter(q => q.subject === 'francais' || q.subject === 'maths'));
+      const block2Pool = shuffleArray(pool.filter(q => q.subject === 'hgemc' || q.subject === 'espagnol'));
+      const block3Pool = shuffleArray(pool.filter(q => q.subject === 'arts'));
+
+      return [
+        ...block1Pool.slice(0, 4),
+        ...block2Pool.slice(0, 4),
+        ...block3Pool.slice(0, 4),
+        ...block1Pool.slice(4),
+        ...block2Pool.slice(4),
+        ...block3Pool.slice(4)
+      ];
+    }
+
+    function startSession(mode, subjectId = null, formatFilter = 'all', isTimed15 = true) {
+      stopTimer();
+      const queue = buildSessionQueue(mode, subjectId, formatFilter);
+
+      if (queue.length === 0) {
+        showToast('Aucun exercice disponible pour ce filtre.', 'warning');
+        return;
+      }
+
+      session = {
+        active: true,
+        completed: false,
+        mode,
+        targetSubject: subjectId,
+        formatFilter,
+        isTimed15,
+        remainingSeconds: 900,
+        elapsedSeconds: 0,
+        paused: false,
+        timerInterval: null,
+        queue,
+        currentIndex: 0,
+        answeredCurrent: false,
+        userSelectedOption: null,
+        cardFlipped: false,
+        challengeRevealed: false,
+        sessionCorrect: 0,
+        sessionTotal: 0,
+        lastNotifiedBlock: 1
+      };
+
+      saveState();
+      startTimer();
+      renderViewport();
+    }
+
+    function resumeSavedSession() {
+      const saved = appState.activeSession;
+      if (!saved || !Array.isArray(saved.queueIds)) {
+        showToast('Aucune séance à reprendre.', 'warning');
+        return;
+      }
+
+      const byId = new Map(appState.questionBank.map(q => [q.id, q]));
+      const restoredQueue = saved.queueIds.map(id => byId.get(id)).filter(Boolean);
+
+      if (restoredQueue.length === 0) {
+        clearSavedSession();
+        return;
+      }
+
+      stopTimer();
+      const safeIndex = Math.min(restoredQueue.length - 1, Math.max(0, saved.currentIndex || 0));
+
+      session = {
+        active: true,
+        completed: false,
+        mode: saved.mode || 'express15',
+        targetSubject: saved.targetSubject || null,
+        formatFilter: saved.formatFilter || 'all',
+        isTimed15: typeof saved.isTimed15 === 'boolean' ? saved.isTimed15 : true,
+        remainingSeconds: typeof saved.remainingSeconds === 'number' ? saved.remainingSeconds : 900,
+        elapsedSeconds: typeof saved.elapsedSeconds === 'number' ? saved.elapsedSeconds : 0,
+        paused: false,
+        timerInterval: null,
+        queue: restoredQueue,
+        currentIndex: safeIndex,
+        answeredCurrent: Boolean(saved.answeredCurrent),
+        userSelectedOption: saved.userSelectedOption !== undefined ? saved.userSelectedOption : null,
+        cardFlipped: Boolean(saved.cardFlipped),
+        challengeRevealed: Boolean(saved.challengeRevealed),
+        sessionCorrect: saved.sessionCorrect || 0,
+        sessionTotal: saved.sessionTotal || 0,
+        lastNotifiedBlock: saved.lastNotifiedBlock || 1
+      };
+
+      saveState();
+      startTimer();
+      showToast('Séance reprise là où tu t’étais arrêtée 💖', 'success');
+      renderViewport();
+    }
+
+    function startTimer() {
+      stopTimer();
+      let lastTickMs = Date.now();
+
+      session.timerInterval = setInterval(() => {
+        if (!session.active || session.paused || session.completed) {
+          lastTickMs = Date.now();
+          return;
+        }
+
+        const nowMs = Date.now();
+        const deltaSec = Math.min(15, Math.max(1, Math.round((nowMs - lastTickMs) / 1000)));
+        lastTickMs = nowMs;
+
+        session.elapsedSeconds += deltaSec;
+        appState.todaySeconds = (appState.todaySeconds || 0) + deltaSec;
+        appState.totalSeconds = (appState.totalSeconds || 0) + deltaSec;
+
+        if (appState.lastStudyDate !== getTodayISO()) {
+          recordDailyStreak();
+        }
+
+        if (session.isTimed15) {
+          session.remainingSeconds = Math.max(0, session.remainingSeconds - deltaSec);
+
+          const currentBlock = getCurrentExpressBlock();
+          if (currentBlock !== session.lastNotifiedBlock) {
+            session.lastNotifiedBlock = currentBlock;
+            const blockInfo = EXPRESS_BLOCKS[currentBlock - 1];
+            showToast(`⏱️ ${blockInfo.title}`, 'info');
+
+            if (!session.answeredCurrent) {
+              const targetIdx = session.queue.findIndex(
+                (item, idx) => idx >= session.currentIndex && blockInfo.subjects.includes(item.subject)
+              );
+              if (targetIdx > session.currentIndex) {
+                session.currentIndex = targetIdx;
+                saveState();
+                renderViewport();
+              }
+            }
+          }
+
+          if (session.remainingSeconds === 0) {
+            finishSession(true);
+            return;
+          }
+        }
+
+        updateActiveTimerDOM();
+        saveState();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (session.timerInterval) {
+        clearInterval(session.timerInterval);
+        session.timerInterval = null;
+      }
+    }
+
+    function togglePause() {
+      session.paused = !session.paused;
+      saveState();
+      renderViewport();
+    }
+
+    function recordDailyStreak() {
+      const today = getTodayISO();
+      const yesterday = getYesterdayISO();
+      if (appState.lastStudyDate !== today) {
+        appState.streak = appState.lastStudyDate === yesterday ? (appState.streak || 0) + 1 : 1;
+        appState.lastStudyDate = today;
+      }
+      saveState();
+    }
+
+    function finishSession(timeExpired = false) {
+      stopTimer();
+      if (session.elapsedSeconds > 0 || session.sessionTotal > 0) {
+        recordDailyStreak();
+      }
+      session.active = false;
+      session.completed = true;
+      appState.activeSession = null;
+      saveState();
+
+      if (timeExpired) {
+        showToast('Temps écoulé ! Séance de 15 minutes accomplie 🎉💖', 'success');
+      }
+      renderViewport();
+    }
+
+    function updateActiveTimerDOM() {
+      updateHeaderUI();
+      const timerText = document.getElementById('active-timer-clock');
+      if (timerText) {
+        timerText.textContent = session.isTimed15
+          ? formatClock(session.remainingSeconds)
+          : formatClock(session.elapsedSeconds);
+      }
+
+      if (session.isTimed15) {
+        const currentBlock = getCurrentExpressBlock();
+        for (let b = 1; b <= 3; b++) {
+          const seg = document.getElementById(`express-seg-${b}`);
+          if (seg) {
+            if (b < currentBlock) seg.style.width = '100%';
+            else if (b === currentBlock) {
+              const blockElapsed = (300 * b) - (900 - session.remainingSeconds);
+              const pct = Math.min(100, Math.max(0, ((300 - blockElapsed) / 300) * 100));
+              seg.style.width = `${pct}%`;
+            } else {
+              seg.style.width = '0%';
+            }
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 13. RENDU DE LA SÉANCE ACTIVE & INTERACTIONS DES 4 FORMATS
+    // =========================================================================
+    function renderActiveSession(container) {
+      const q = session.queue[session.currentIndex];
+      if (!q) {
+        finishSession(false);
+        return;
+      }
+
+      const sub = SUBJECTS[q.subject] || SUBJECTS.francais;
+      const fmt = FORMAT_META[q.type] || FORMAT_META.qcm;
+      const currentBlock = getCurrentExpressBlock();
+      const blockMeta = EXPRESS_BLOCKS[currentBlock - 1];
+
+      container.innerHTML = `
+        <div class="space-y-3.5 animate-enter">
+          <!-- BANDEAU CHRONOMÈTRE ACTIF -->
+          <div class="bg-[#FFF5FA] rounded-2xl p-3 border border-pink-300 shadow-2xs">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <button onclick="togglePause()" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all ${session.paused ? 'bg-pink-500/20 text-[#9D174D] border-pink-400' : 'bg-white text-[#6B1243] border-pink-200'}">
+                ${session.paused ? '▶️ Reprendre' : '⏸️ Pause'}
+              </button>
+
+              <div class="flex items-center gap-1.5 bg-pink-500/15 border border-pink-400/50 px-3 py-1 rounded-xl">
+                <span class="text-xs">⏱️</span>
+                <span id="active-timer-clock" class="font-mono-timer text-base font-extrabold text-[#DB2777] ${session.paused ? 'animate-pulse-gentle' : ''}">
+                  ${session.isTimed15 ? formatClock(session.remainingSeconds) : formatClock(session.elapsedSeconds)}
+                </span>
+              </div>
+
+              <button onclick="finishSession(false)" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#DB2777] text-white hover:bg-[#BE185D]">
+                Terminer ✓
+              </button>
+            </div>
+
+            ${session.isTimed15 ? `
+              <!-- Indicateur des 3 blocs de 5 minutes -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between items-center text-[10px] font-bold text-[#6B1243]">
+                  <span>${blockMeta.title}</span>
+                  <span>Bloc ${currentBlock} / 3</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  ${[1, 2, 3].map(b => {
+                    let w = '0%';
+                    if (b < currentBlock) w = '100%';
+                    else if (b === currentBlock) {
+                      const blockRemaining = session.remainingSeconds - (3 - b) * 300;
+                      w = `${Math.min(100, Math.max(0, ((300 - blockRemaining) / 300) * 100))}%`;
+                    }
+                    return `
+                      <div class="h-1.5 bg-pink-200 rounded-full overflow-hidden">
+                        <div id="express-seg-${b}" class="h-full bg-gradient-to-r from-pink-500 to-fuchsia-600 rounded-full transition-all duration-500" style="width: ${w}"></div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : `
+              <div class="flex justify-between items-center text-[11px] font-semibold text-pink-900/75">
+                <span>${session.mode === 'notebook' ? 'Session Carnet à revoir' : sub.name}</span>
+                <span>Exercice ${session.currentIndex + 1} / ${session.queue.length}</span>
+              </div>
+            `}
+          </div>
+
+          ${session.paused ? `
+            <div class="bg-[#FFF5FA] rounded-3xl p-8 border border-pink-300 text-center space-y-3">
+              <div class="text-4xl">🌸</div>
+              <h2 class="text-base font-extrabold text-[#4A0E2E]">Chronomètre en pause</h2>
+              <p class="text-xs text-pink-900/75">Prends quelques secondes pour souffler, puis reprends ta séance.</p>
+              <button onclick="togglePause()" class="bg-gradient-to-r from-pink-500 to-rose-600 text-white font-bold text-xs px-5 py-3 rounded-2xl shadow-xs">
+                ▶️ Reprendre la séance
+              </button>
+            </div>
+          ` : `
+            <!-- CARTE DE L'EXERCICE COURANT -->
+            <div class="bg-[#FFF5FA] rounded-3xl p-4 border border-pink-300/80 shadow-2xs space-y-3.5">
+              <!-- Badges matière, format et épingle Carnet -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${sub.badgeBg} ${sub.badgeText} border ${sub.badgeBorder}">
+                    ${sub.icon} ${sub.short}
+                  </span>
+                  <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white text-[#6B1243] border border-pink-200">
+                    ${fmt.icon} ${fmt.label}
+                  </span>
+                </div>
+
+                <button onclick="toggleNotebookItem('${q.id}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition-all ${appState.reviewNotebook.includes(q.id) ? 'bg-pink-500/20 text-[#9D174D] border-pink-400' : 'bg-white text-pink-700/70 border-pink-200'}" title="Épingler dans le Carnet à revoir">
+                  ${appState.reviewNotebook.includes(q.id) ? '📌 À revoir' : '🔖 Épingler'}
+                </button>
+              </div>
+
+              <!-- Intitulé de notion et référence officielle -->
+              <div class="border-b border-pink-200/80 pb-2.5">
+                <div class="text-xs font-extrabold text-[#DB2777]">${escapeHTML(q.topic)}</div>
+                <div class="text-[10px] font-medium text-pink-800/65 mt-0.5">${escapeHTML(q.ref)}</div>
+              </div>
+
+              <!-- Contenu spécifique selon le format -->
+              ${renderExerciseContent(q)}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderExerciseContent(q) {
+      // 1. QCM EXPRESS
+      if (q.type === 'qcm') {
+        return `
+          <div class="space-y-3">
+            <p class="text-sm font-semibold text-[#4A0E2E] leading-relaxed">${formatMultiline(q.question)}</p>
+
+            <div class="space-y-2">
+              ${q.options.map((opt, idx) => {
+                let btnStyle = 'bg-white hover:bg-pink-50 border-pink-200 text-[#4A0E2E]';
+                let badge = `<span class="w-6 h-6 rounded-lg bg-pink-100 border border-pink-300 text-[#9D174D] text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>`;
+
+                if (session.answeredCurrent) {
+                  if (idx === q.correctIndex) {
+                    btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+                    badge = `<span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</span>`;
+                  } else if (idx === session.userSelectedOption) {
+                    btnStyle = 'bg-rose-100 border-rose-500 text-rose-950';
+                    badge = `<span class="w-6 h-6 rounded-lg bg-rose-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✕</span>`;
+                  } else {
+                    btnStyle = 'bg-white/60 border-pink-200 text-pink-900/40 opacity-70';
+                  }
+                }
+
+                return `
+                  <button onclick="handleQcmAnswer(${idx})" ${session.answeredCurrent ? 'disabled' : ''} class="w-full text-left p-3 rounded-2xl border transition-all flex items-start gap-2.5 text-xs leading-relaxed ${btnStyle}">
+                    ${badge}
+                    <span class="pt-0.5">${escapeHTML(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${session.answeredCurrent ? renderFeedbackBox(session.userSelectedOption === q.correctIndex, q.explanation) : ''}
+          </div>
+        `;
+      }
+
+      // 2. FLASHCARD 3D RECTO-VERSO
+      if (q.type === 'flashcard') {
+        return `
+          <div class="space-y-3">
+            <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none">
+              <div class="preserve-3d relative min-h-[210px] ${session.cardFlipped ? 'rotate-y-180' : ''}">
+                <!-- RECTO -->
+                <div class="backface-hidden bg-gradient-to-br from-white to-pink-50 border-2 border-pink-300 rounded-2xl p-5 min-h-[210px] flex flex-col justify-between">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#DB2777]">Question / Notion clé 🌸</span>
+                  <p class="text-sm font-bold text-[#4A0E2E] leading-relaxed my-3">${formatMultiline(q.front)}</p>
+                  <div class="text-[11px] font-semibold text-pink-700/70 text-center">👆 Touche la carte pour retourner</div>
+                </div>
+
+                <!-- VERSO -->
+                <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-[#DB2777] to-[#9D174D] text-white rounded-2xl p-5 min-h-[210px] flex flex-col justify-between overflow-y-auto">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-pink-200">Synthèse & Corrigé ✨</span>
+                  <p class="text-xs leading-relaxed my-2 text-white/95">${formatMultiline(q.back)}</p>
+                  <div class="text-[10px] font-semibold text-pink-200 text-center">👆 Touche pour revoir la question</div>
+                </div>
+              </div>
+            </div>
+
+            ${!session.cardFlipped ? `
+              <button onclick="flipFlashcard()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-bold text-xs shadow-xs">
+                🔄 Retourner la Flashcard
+              </button>
+            ` : `
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button onclick="rateFlashcard(false)" class="py-3 px-3 rounded-2xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400 text-[#9D174D] font-extrabold text-xs">
+                  📌 À revoir
+                </button>
+                <button onclick="rateFlashcard(true)" class="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+                  ✓ Maîtrisé
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // 3. VRAI / FAUX ARGUMENTÉ
+      if (q.type === 'truefalse') {
+        return `
+          <div class="space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-pink-200">
+              <p class="text-sm font-semibold text-[#4A0E2E] leading-relaxed">« ${formatMultiline(q.statement)} »</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              ${[true, false].map(val => {
+                let style = 'bg-white hover:bg-pink-50 border-pink-300 text-[#6B1243]';
+                if (session.answeredCurrent) {
+                  if (val === q.isTrue) {
+                    style = 'bg-emerald-600 border-emerald-600 text-white';
+                  } else if (val === session.userSelectedOption) {
+                    style = 'bg-rose-600 border-rose-600 text-white';
+                  } else {
+                    style = 'bg-white/60 border-pink-200 text-pink-900/40 opacity-60';
+                  }
+                }
+                return `
+                  <button onclick="handleTrueFalseAnswer(${val})" ${session.answeredCurrent ? 'disabled' : ''} class="py-3.5 px-4 rounded-2xl border font-extrabold text-sm transition-all ${style}">
+                    ${val ? '✓ VRAI' : '✕ FAUX'}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${session.answeredCurrent ? renderFeedbackBox(session.userSelectedOption === q.isTrue, q.explanation) : ''}
+          </div>
+        `;
+      }
+
+      // 4. MINI-DÉFI CORRIGÉ PAS-À-PAS
+      if (q.type === 'challenge') {
+        return `
+          <div class="space-y-3">
+            <div class="bg-white rounded-2xl p-3.5 border border-pink-200 space-y-2">
+              <p class="text-xs font-semibold text-[#4A0E2E] leading-relaxed">${formatMultiline(q.prompt)}</p>
+              ${q.hint ? `
+                <div class="text-[11px] text-[#9D174D] bg-pink-100/80 px-2.5 py-1.5 rounded-xl">
+                  💡 <strong>Indice :</strong> ${escapeHTML(q.hint)}
+                </div>
+              ` : ''}
+            </div>
+
+            ${!session.challengeRevealed ? `
+              <button onclick="revealChallenge()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-600 hover:opacity-95 text-white font-bold text-xs shadow-xs">
+                👁️ Afficher la correction pas-à-pas
+              </button>
+            ` : `
+              <div class="bg-emerald-50 border border-emerald-300 rounded-2xl p-3.5 space-y-2 animate-enter">
+                <div class="text-xs font-extrabold text-emerald-900">🎯 Correction détaillée :</div>
+                <p class="text-xs text-[#4A0E2E] leading-relaxed">${formatMultiline(q.solution)}</p>
+              </div>
+
+              ${!session.answeredCurrent ? `
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button onclick="rateChallenge(false)" class="py-3 px-3 rounded-2xl bg-pink-500/15 border border-pink-400 text-[#9D174D] font-extrabold text-xs">
+                    📌 À revoir
+                  </button>
+                  <button onclick="rateChallenge(true)" class="py-3 px-3 rounded-2xl bg-emerald-600 text-white font-extrabold text-xs">
+                    ✓ Compris et réussi
+                  </button>
+                </div>
+              ` : `
+                <button onclick="nextQuestion()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-extrabold text-xs">
+                  Exercice suivant →
+                </button>
+              `}
+            `}
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    function renderFeedbackBox(isCorrect, explanation) {
+      return `
+        <div class="rounded-2xl p-3.5 border animate-enter space-y-2.5 ${isCorrect ? 'bg-emerald-50 border-emerald-300' : 'bg-rose-50 border-rose-300'}">
+          <div class="text-xs font-extrabold ${isCorrect ? 'text-emerald-900' : 'text-rose-900'}">
+            ${isCorrect ? '✓ Bravo ! Explication pédagogique :' : '✕ À retenir (ajouté au Carnet à revoir) :'}
+          </div>
+          <p class="text-xs text-[#4A0E2E] leading-relaxed">${formatMultiline(explanation)}</p>
+          <button onclick="nextQuestion()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:opacity-95 text-white font-bold text-xs transition-all">
+            Exercice suivant →
+          </button>
+        </div>
+      `;
+    }
+
+    function recordAnswerStats(question, isSuccess) {
+      session.sessionTotal += 1;
+      if (isSuccess) session.sessionCorrect += 1;
+
+      const subStats = appState.statsBySubject[question.subject];
+      if (subStats) {
+        subStats.answered += 1;
+        if (isSuccess) {
+          subStats.correct += 1;
+          if (!subStats.masteredIds.includes(question.id)) {
+            subStats.masteredIds.push(question.id);
+          }
+        }
+      }
+
+      if (!isSuccess) {
+        if (!appState.reviewNotebook.includes(question.id)) {
+          appState.reviewNotebook.push(question.id);
+        }
+      } else if (session.mode === 'notebook') {
+        const idx = appState.reviewNotebook.indexOf(question.id);
+        if (idx >= 0) appState.reviewNotebook.splice(idx, 1);
+      }
+
+      recordDailyStreak();
+      saveState();
+    }
+
+    function handleQcmAnswer(idx) {
+      if (session.answeredCurrent) return;
+      const q = session.queue[session.currentIndex];
+      session.answeredCurrent = true;
+      session.userSelectedOption = idx;
+      recordAnswerStats(q, idx === q.correctIndex);
+      renderViewport();
+    }
+
+    function handleTrueFalseAnswer(val) {
+      if (session.answeredCurrent) return;
+      const q = session.queue[session.currentIndex];
+      session.answeredCurrent = true;
+      session.userSelectedOption = val;
+      recordAnswerStats(q, val === q.isTrue);
+      renderViewport();
+    }
+
+    function flipFlashcard() {
+      session.cardFlipped = !session.cardFlipped;
+      renderViewport();
+    }
+
+    function rateFlashcard(isMastered) {
+      const q = session.queue[session.currentIndex];
+      recordAnswerStats(q, isMastered);
+      nextQuestion();
+    }
+
+    function revealChallenge() {
+      session.challengeRevealed = true;
+      renderViewport();
+    }
+
+    function rateChallenge(isMastered) {
+      const q = session.queue[session.currentIndex];
+      session.answeredCurrent = true;
+      recordAnswerStats(q, isMastered);
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      if (session.currentIndex + 1 < session.queue.length) {
+        session.currentIndex += 1;
+        session.answeredCurrent = false;
+        session.userSelectedOption = null;
+        session.cardFlipped = false;
+        session.challengeRevealed = false;
+        saveState();
+        renderViewport();
+      } else {
+        finishSession(false);
+      }
+    }
+
+    // =========================================================================
+    // 14. ÉCRAN DE BILAN RÉCAPITULATIF EN FIN DE SÉANCE
+    // =========================================================================
+    function renderSessionSummary(container) {
+      const durationStr = formatClock(session.elapsedSeconds);
+      const accuracy = session.sessionTotal > 0
+        ? Math.round((session.sessionCorrect / session.sessionTotal) * 100)
+        : 100;
+
+      container.innerHTML = `
+        <div class="space-y-4 animate-enter">
+          <div class="bg-[#FFF5FA] rounded-3xl p-6 border-2 border-pink-300 text-center shadow-2xs space-y-4">
+            <div class="w-16 h-16 rounded-3xl bg-pink-500/15 text-[#DB2777] flex items-center justify-center text-3xl mx-auto">
+              🎀
+            </div>
+            <div>
+              <span class="text-[11px] font-bold px-3 py-1 rounded-full bg-pink-500/15 text-[#9D174D]">
+                Séance enregistrée ! 💖
+              </span>
+              <h1 class="text-xl font-extrabold text-[#4A0E2E] mt-2">Bilan de ta révision</h1>
+              <p class="text-xs text-pink-900/75 mt-1">Chaque session régulière consolide tes automatismes pour mars 2027.</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 pt-1">
+              <div class="bg-white rounded-2xl p-3 border border-pink-200">
+                <div class="font-mono-timer text-base font-extrabold text-[#DB2777]">${durationStr}</div>
+                <div class="text-[10px] font-semibold text-pink-900/70 mt-0.5">Durée active</div>
+              </div>
+              <div class="bg-white rounded-2xl p-3 border border-pink-200">
+                <div class="text-base font-extrabold text-fuchsia-700">${session.sessionCorrect}/${session.sessionTotal}</div>
+                <div class="text-[10px] font-semibold text-pink-900/70 mt-0.5">Réussites</div>
+              </div>
+              <div class="bg-white rounded-2xl p-3 border border-pink-200">
+                <div class="text-base font-extrabold text-emerald-600">${accuracy}%</div>
+                <div class="text-[10px] font-semibold text-pink-900/70 mt-0.5">Précision</div>
+              </div>
+            </div>
+
+            <div class="bg-pink-500/12 border border-pink-300 rounded-2xl p-3 text-xs text-[#831843] font-semibold">
+              💖 Série actuelle : <strong>${appState.streak} jour${appState.streak > 1 ? 's' : ''}</strong> • Total du jour : <strong>${formatClock(appState.todaySeconds)}</strong>
+            </div>
+
+            ${isVolatileEnvironment ? `
+              <button onclick="copyBackupCode()" class="min-h-[46px] w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-xs">
+                <span>📋</span>
+                <span>Copier mon code de sauvegarde</span>
+              </button>
+            ` : ''}
+
+            <div class="space-y-2 pt-1">
+              <button onclick="switchTab('home')" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-600 hover:opacity-95 text-white font-display font-extrabold text-sm">
+                Retour à l'accueil 🌸
+              </button>
+              ${appState.reviewNotebook.length > 0 ? `
+                <button onclick="switchTab('notebook')" class="w-full py-3 px-4 rounded-2xl bg-pink-500/15 text-[#9D174D] font-bold text-xs">
+                  Consulter mon Carnet à revoir (${appState.reviewNotebook.length})
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 15. GÉNÉRATION INFINIE VIA GEMINI API (EXCLUSIVEMENT LES 5 MATIÈRES)
+    // =========================================================================
+    async function generateMoreQuestionsAI(subjectId) {
+      if (isGeneratingAI) return;
+      const targetSub = SUBJECTS[subjectId] || SUBJECTS.francais;
+      isGeneratingAI = true;
+      renderViewport();
+
+      const subjectGuidelines = {
+        francais: 'Français (1re épreuve d’admissibilité CRPE 2027, programme Cycle 4 rentrée 2026 : grammaire de phrase et de texte, classes et fonctions, conjugaison et valeurs des temps, orthographe, lexique, analyse littéraire).',
+        maths: 'Mathématiques (1re épreuve d’admissibilité CRPE 2027, programme Cycle 4 rentrée 2026 : arithmétique, diviseurs, nombres premiers, calcul littéral et factorisation, équations, fonctions, proportionnalité, géométrie plane, Pythagore, Thalès, grandeurs et mesures, probabilités/statistiques).',
+        hgemc: 'Histoire-Géographie-EMC (2e épreuve d’admissibilité CRPE 2027, programme Cycle 4 rentrée 2026 : grands repères historiques de l’Antiquité à nos jours, géographie des territoires et mondialisation, EMC : valeurs de la République, laïcité, institutions, citoyenneté).',
+        arts: 'Arts (2e épreuve d’admissibilité CRPE 2027, programme officiel sessions 2027-2029 : Arts plastiques "Questionner la ressemblance" avec repères J. Aumont, J.-L. Chalumeau, Fozza & Garrat ; Éducation musicale "Le paysage en musique" avec les 3 œuvres : Vivaldi "L’été" op.8 RV 315 3e mvt 1725, Smetana "La Moldau" 1874, Claude Nougaro "Toulouse" 1967 ; Histoire des arts "La représentation de l’être humain" avec P. Ardenne, J.-L. Martinez, N. Laneyrie-Dagen).',
+        espagnol: 'Langue vivante Espagnol (2e épreuve d’admissibilité CRPE 2027, programme Cycle 4 rentrée 2026 et niveau B1 du CECRL : ser/estar, por/para, subjonctif présent et imparfait, concordance des temps, pronoms enclitiques, verbes affectifs type gustar, lexique culturel et citoyen du monde hispanophone).'
+      };
+
+      const prompt = `Tu es un formateur expert préparant les candidats au concours CRPE (session mars 2027).
+Génère exactement 5 nouveaux exercices originaux, rigoureux et variés uniquement pour la matière : ${subjectGuidelines[targetSub.id]}.
+Ne mentionne jamais Sciences et Technologie.
+Varie impérativement les 4 formats autorisés dans le tableau JSON :
+- 2 exercices de type "qcm" (avec 4 options, "correctIndex" entre 0 et 3, et "explanation")
+- 1 exercice de type "flashcard" (avec "front" et "back")
+- 1 exercice de type "truefalse" (avec "statement", booléen "isTrue", et "explanation")
+- 1 exercice de type "challenge" (mini-défi corrigé pas-à-pas avec "prompt", "hint", et "solution")`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                type: { type: 'STRING', enum: ['qcm', 'flashcard', 'truefalse', 'challenge'] },
+                topic: { type: 'STRING' },
+                ref: { type: 'STRING' },
+                question: { type: 'STRING' },
+                options: { type: 'ARRAY', items: { type: 'STRING' } },
+                correctIndex: { type: 'INTEGER' },
+                explanation: { type: 'STRING' },
+                front: { type: 'STRING' },
+                back: { type: 'STRING' },
+                statement: { type: 'STRING' },
+                isTrue: { type: 'BOOLEAN' },
+                prompt: { type: 'STRING' },
+                hint: { type: 'STRING' },
+                solution: { type: 'STRING' }
+              },
+              required: ['type', 'topic', 'ref']
+            }
+          }
+        }
+      };
+
+      const apiKey = '';
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      let attempts = 0;
+      const maxAttempts = 3;
+      let generatedItems = null;
+
+      while (attempts < maxAttempts && !generatedItems) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error('HTTP error');
+          const result = await response.json();
+          const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (rawText) {
+            const parsed = JSON.parse(rawText);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              generatedItems = parsed;
+            }
+          }
+        } catch (err) {
+          attempts++;
+          if (attempts < maxAttempts) {
+            await new Promise(res => setTimeout(res, 1000 * Math.pow(2, attempts - 1)));
+          }
+        }
+      }
+
+      isGeneratingAI = false;
+
+      if (generatedItems) {
+        let addedCount = 0;
+        generatedItems.forEach((item, i) => {
+          const cleanItem = {
+            ...item,
+            id: `ai-${targetSub.id}-${Date.now()}-${i}`,
+            subject: targetSub.id
+          };
+          if (cleanItem.type === 'qcm' && Array.isArray(cleanItem.options) && cleanItem.options.length >= 2) {
+            cleanItem.correctIndex = Math.min(cleanItem.options.length - 1, Math.max(0, Number(cleanItem.correctIndex) || 0));
+            appState.questionBank.unshift(cleanItem);
+            addedCount++;
+          } else if (cleanItem.type === 'flashcard' && cleanItem.front && cleanItem.back) {
+            appState.questionBank.unshift(cleanItem);
+            addedCount++;
+          } else if (cleanItem.type === 'truefalse' && cleanItem.statement && typeof cleanItem.isTrue === 'boolean') {
+            appState.questionBank.unshift(cleanItem);
+            addedCount++;
+          } else if (cleanItem.type === 'challenge' && cleanItem.prompt && cleanItem.solution) {
+            appState.questionBank.unshift(cleanItem);
+            addedCount++;
+          }
+        });
+
+        saveState();
+        showToast(`✨ ${addedCount} nouveaux exercices ${targetSub.short} ajoutés ! 💖`, 'success');
+      } else {
+        showToast('Impossible de joindre le générateur IA pour le moment. Réessaie dans un instant.', 'warning');
+      }
+
+      renderViewport();
+    }
+
+    // =========================================================================
+    // 16. INITIALISATION & SAUVEGARDE CONTINUE iOS SAFARI (visibilitychange/pagehide)
+    // =========================================================================
+    function handleBackgroundSave() {
+      if (session.active && !session.completed) {
+        saveState();
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        handleBackgroundSave();
+      }
+    });
+    window.addEventListener('pagehide', handleBackgroundSave);
+    window.addEventListener('beforeunload', handleBackgroundSave);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      hydrateFromIndexedDB();
+      updateHeaderUI();
+      renderViewport();
+    });
+  </script>
+</body>
+</html>
